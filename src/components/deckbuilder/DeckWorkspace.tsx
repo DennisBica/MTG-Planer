@@ -11,6 +11,7 @@ import {
   ChevronUp,
   Eye,
   Layers,
+  Play,
   Search,
 } from "lucide-react";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
@@ -199,6 +200,14 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
                 ))}
               </select>
             </label>
+
+            <Link
+              href={`/decks/${deck.id}/playtest`}
+              className="inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-3.5 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
+            >
+              <Play className="h-4 w-4" aria-hidden="true" />
+              <span>Playtest / Goldfish</span>
+            </Link>
 
             <button
               type="button"
