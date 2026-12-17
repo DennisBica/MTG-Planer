@@ -12,12 +12,12 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import { ManaSymbol } from "@/components/cards/ManaCost";
 import {
   DeckFormModal,
   type DeckFormValues,
 } from "@/components/decks/DeckFormModal";
 import { DeleteDeckModal } from "@/components/decks/DeleteDeckModal";
-import { MANA_COLOR_STYLES } from "@/lib/mtg-colors";
 import { useDecks } from "@/lib/storage/use-decks";
 import {
   DECK_FORMATS,
@@ -255,9 +255,9 @@ export function DeckOverview() {
                           <span
                             key={color}
                             title={MANA_COLOR_LABELS[color]}
-                            className={`inline-flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${MANA_COLOR_STYLES[color]}`}
+                            className="inline-flex items-center"
                           >
-                            {color}
+                            <ManaSymbol symbol={color} size="sm" />
                           </span>
                         ))
                       ) : (
