@@ -3,11 +3,19 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ChevronDown, ChevronUp, Eye, Search } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpDown,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  Search,
+} from "lucide-react";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
 import { CardSearchPanel } from "@/components/cards/CardSearchPanel";
 import { DeckLegalityPanel } from "@/components/deckbuilder/DeckLegalityPanel";
 import { DeckZoneList } from "@/components/deckbuilder/DeckZoneList";
+import { ImportExportModal } from "@/components/deckbuilder/ImportExportModal";
 import {
   addCardToDeck,
   countBoardCards,
@@ -40,6 +48,7 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
   const { updateDeck } = useDecks();
 
   const [showSearch, setShowSearch] = useState(true);
+  const [showImportExport, setShowImportExport] = useState(false);
   const [targetBoard, setTargetBoard] = useState<BoardZone>("main");
   const [groupMode, setGroupMode] = useState<DeckGroupMode>("type");
   const [hoveredCard, setHoveredCard] = useState<MtgCard | null>(null);
@@ -184,6 +193,15 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
 
             <button
               type="button"
+              onClick={() => setShowImportExport(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+            >
+              <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+              <span>Importera / Exportera</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowSearch((prev) => !prev)}
               aria-expanded={showSearch}
               className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
@@ -322,6 +340,13 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
         onClose={() => setInspectedCard(null)}
         onAddCard={handleAddCard}
         addButtonLabel={`+ ${BOARD_ZONE_LABELS[targetBoard]}`}
+      />
+
+      <ImportExportModal
+        open={showImportExport}
+        deck={deck}
+        onClose={() => setShowImportExport(false)}
+        onImportCards={(nextCards) => updateDeck(deck.id, { cards: nextCards })}
       />
     </section>
   );
