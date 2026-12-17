@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, ChevronUp, Eye, Search } from "lucide-react";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
 import { CardSearchPanel } from "@/components/cards/CardSearchPanel";
+import { DeckLegalityPanel } from "@/components/deckbuilder/DeckLegalityPanel";
 import { DeckZoneList } from "@/components/deckbuilder/DeckZoneList";
 import {
   addCardToDeck,
@@ -15,6 +16,10 @@ import {
   updateCardQuantity,
   type DeckGroupMode,
 } from "@/lib/deckbuilder/deck-operations";
+import {
+  getLegalFormatsOverview,
+  validateDeck,
+} from "@/lib/legality/validate-deck";
 import { useDeck, useDecks } from "@/lib/storage/use-decks";
 import {
   BOARD_ZONES,
@@ -40,7 +45,16 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
   const [hoveredCard, setHoveredCard] = useState<MtgCard | null>(null);
   const [inspectedCard, setInspectedCard] = useState<MtgCard | null>(null);
 
-  if (!deck) {
+  const validation = useMemo(
+    () => (deck ? validateDeck(deck) : null),
+    [deck]
+  );
+  const legalFormats = useMemo(
+    () => (deck ? getLegalFormatsOverview(deck) : []),
+    [deck]
+  );
+
+  if (!deck || !validation) {
     return (
       <section className="mx-auto max-w-xl rounded-2xl border border-border-subtle bg-surface p-8 text-center">
         <h1 className="text-xl font-bold text-foreground">
@@ -205,6 +219,9 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
         </div>
       </div>
 
+      {/* Format- och legalitetsstatus */}
+      <DeckLegalityPanel validation={validation} legalFormats={legalFormats} />
+
       {/* Inbäddat kortsök med val av målzon */}
       {showSearch && (
         <div className="space-y-3 rounded-xl border border-border-subtle bg-surface/60 p-4">
@@ -243,6 +260,7 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
         <DeckZoneList
           deck={deck}
           groupMode={groupMode}
+          cardIssues={validation.cardIssues}
           onChangeGroupMode={setGroupMode}
           onPreviewCard={setHoveredCard}
           onInspectCard={setInspectedCard}
