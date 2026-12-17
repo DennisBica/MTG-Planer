@@ -8,6 +8,7 @@ import {
   groupDeckCards,
   type DeckGroupMode,
 } from "@/lib/deckbuilder/deck-operations";
+import type { ValidationIssue } from "@/lib/legality/validate-deck";
 import {
   BOARD_ZONE_LABELS,
   type BoardZone,
@@ -19,6 +20,7 @@ import {
 interface DeckZoneListProps {
   deck: Deck;
   groupMode: DeckGroupMode;
+  cardIssues?: Record<string, ValidationIssue[]>;
   onChangeGroupMode: (mode: DeckGroupMode) => void;
   onPreviewCard: (card: MtgCard) => void;
   onInspectCard: (card: MtgCard) => void;
@@ -48,6 +50,7 @@ const GROUP_MODES: ReadonlyArray<{ value: DeckGroupMode; label: string }> = [
 export function DeckZoneList({
   deck,
   groupMode,
+  cardIssues,
   onChangeGroupMode,
   onPreviewCard,
   onInspectCard,
@@ -97,6 +100,9 @@ export function DeckZoneList({
           entry={entry}
           deckFormat={deck.format}
           availableCategories={availableCategories}
+          issues={
+            entry.board === "maybe" ? undefined : cardIssues?.[entry.card.name]
+          }
           onPreview={onPreviewCard}
           onInspect={onInspectCard}
           onChangeQuantity={(qty) =>

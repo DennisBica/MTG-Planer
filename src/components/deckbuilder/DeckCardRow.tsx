@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Crown, Minus, Plus, Tag, Trash2, X } from "lucide-react";
+import { AlertTriangle, Crown, Minus, Plus, Tag, Trash2, X } from "lucide-react";
 import { ManaCost } from "@/components/cards/ManaCost";
+import type { ValidationIssue } from "@/lib/legality/validate-deck";
 import {
   BOARD_ZONES,
   BOARD_ZONE_LABELS,
@@ -17,6 +18,7 @@ interface DeckCardRowProps {
   entry: DeckCard;
   deckFormat: DeckFormat;
   availableCategories: string[];
+  issues?: ValidationIssue[];
   onPreview: (card: MtgCard) => void;
   onInspect: (card: MtgCard) => void;
   onChangeQuantity: (nextQuantity: number) => void;
@@ -24,10 +26,20 @@ interface DeckCardRowProps {
   onSetCategory: (category?: string) => void;
 }
 
+const SHORT_ISSUE_LABELS: Record<string, string> = {
+  CARD_BANNED: "Banned",
+  CARD_NOT_LEGAL: "Ej legal",
+  CARD_RESTRICTED_LIMIT: "Restricted",
+  COPY_LIMIT_EXCEEDED: "För många",
+  COLOR_IDENTITY_VIOLATION: "Fel färg",
+  INVALID_COMMANDER: "Ogiltig Commander",
+};
+
 export function DeckCardRow({
   entry,
   deckFormat,
   availableCategories,
+  issues,
   onPreview,
   onInspect,
   onChangeQuantity,
@@ -47,10 +59,19 @@ export function DeckCardRow({
     setEditingCategory(false);
   };
 
+  const hasIssues = Boolean(issues && issues.length > 0);
+  const issueBadgeText = hasIssues
+    ? SHORT_ISSUE_LABELS[issues![0].code] ?? "Ej legal"
+    : null;
+
   return (
     <li
       onMouseEnter={() => onPreview(entry.card)}
-      className="rounded-lg border border-transparent bg-background/60 px-2.5 py-2 transition-colors hover:border-border-subtle hover:bg-surface-elevated/70"
+      className={`rounded-lg border px-2.5 py-2 transition-colors hover:bg-surface-elevated/70 ${
+        hasIssues
+          ? "border-red-500/35 bg-red-500/5 hover:border-red-500/60"
+          : "border-transparent bg-background/60 hover:border-border-subtle"
+      }`}
     >
       <div className="flex flex-wrap items-center gap-2">
         {/* Antal (- / qty / +) */}
@@ -87,6 +108,16 @@ export function DeckCardRow({
         </button>
 
         <ManaCost manaCost={entry.card.manaCost} size="sm" />
+
+        {hasIssues && issueBadgeText && (
+          <span
+            title={issues!.map((i) => i.message).join(" • ")}
+            className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold text-red-300"
+          >
+            <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+            <span>{issueBadgeText}</span>
+          </span>
+        )}
 
         {/* Kategori-knapp */}
         <button
