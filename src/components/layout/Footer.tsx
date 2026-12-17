@@ -1,8 +1,8 @@
 export function Footer() {
   return (
     <footer className="border-t border-border-subtle bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-2 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-1.5 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             MTG-Planer är inofficiellt Fan Content tillåtet under Wizards of the
             Coast Fan Content Policy. Inte godkänt eller sponsrat av Wizards.
