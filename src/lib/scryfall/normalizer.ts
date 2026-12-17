@@ -44,10 +44,7 @@ export interface ScryfallRawCard {
   rarity?: string;
   image_uris?: ScryfallRawImageUris;
   card_faces?: ScryfallRawCardFace[];
-  prices?: {
-    usd?: string | null;
-    eur?: string | null;
-  };
+  prices?: { usd?: string | null; eur?: string | null };
 }
 
 export interface ScryfallRawSet {
@@ -66,39 +63,31 @@ export interface NormalizedMtgSet {
   setType: string;
 }
 
-const VALID_MANA_COLORS = new Set<string>(["W", "U", "B", "R", "G"]);
-const VALID_LEGALITIES = new Set<LegalityStatus>([
+const VALID_COLORS = new Set<string>(["W", "U", "B", "R", "G"]);
+const VALID_LEGALITIES = new Set<string>([
   "legal",
   "not_legal",
   "restricted",
   "banned",
 ]);
 
-function normalizeColors(rawColors?: string[]): ManaColor[] {
-  if (!Array.isArray(rawColors)) {
-    return [];
-  }
-  const unique = new Set<ManaColor>();
-  for (const color of rawColors) {
-    const upper = color.toUpperCase();
-    if (VALID_MANA_COLORS.has(upper)) {
-      unique.add(upper as ManaColor);
-    }
-  }
-  return Array.from(unique);
+function normalizeColors(raw?: string[]): ManaColor[] {
+  if (!Array.isArray(raw)) return [];
+  return Array.from(
+    new Set(
+      raw
+        .map((c) => c.toUpperCase())
+        .filter((c): c is ManaColor => VALID_COLORS.has(c))
+    )
+  );
 }
 
 function normalizeImageUris(
   raw?: ScryfallRawImageUris | null
 ): CardImageUris | null {
-  if (!raw) {
-    return null;
-  }
-
+  if (!raw) return null;
   const fallback = raw.normal ?? raw.large ?? raw.small ?? raw.png ?? "";
-  if (!fallback) {
-    return null;
-  }
+  if (!fallback) return null;
 
   return {
     small: raw.small ?? fallback,
@@ -109,93 +98,70 @@ function normalizeImageUris(
 }
 
 function normalizeLegalities(
-  rawLegalities?: Record<string, string>
+  raw?: Record<string, string>
 ): Record<string, LegalityStatus> {
   const result: Record<string, LegalityStatus> = {};
-  if (!rawLegalities) {
-    return result;
+  for (const [format, status] of Object.entries(raw ?? {})) {
+    result[format] = VALID_LEGALITIES.has(status)
+      ? (status as LegalityStatus)
+      : "not_legal";
   }
-
-  for (const [format, status] of Object.entries(rawLegalities)) {
-    if (VALID_LEGALITIES.has(status as LegalityStatus)) {
-      result[format] = status as LegalityStatus;
-    } else {
-      result[format] = "not_legal";
-    }
-  }
-
   return result;
 }
 
-function normalizeCardFace(rawFace: ScryfallRawCardFace): CardFace {
-  return {
-    name: rawFace.name,
-    manaCost: rawFace.mana_cost ?? "",
-    typeLine: rawFace.type_line ?? "",
-    oracleText: rawFace.oracle_text ?? "",
-    ...(rawFace.power !== undefined ? { power: rawFace.power } : {}),
-    ...(rawFace.toughness !== undefined
-      ? { toughness: rawFace.toughness }
-      : {}),
-    ...(rawFace.loyalty !== undefined ? { loyalty: rawFace.loyalty } : {}),
-    ...(rawFace.image_uris
-      ? { imageUris: normalizeImageUris(rawFace.image_uris) }
-      : {}),
-  };
+function joinFaces(
+  faces: CardFace[] | undefined,
+  pick: (face: CardFace) => string,
+  separator: string
+): string {
+  return (faces ?? [])
+    .map((face) => pick(face).trim())
+    .filter(Boolean)
+    .join(separator);
 }
 
 /**
- * Konverterar ett rått Scryfall-kortobjekt till applikationens normaliserade MtgCard.
- * Stödjer både enkelsidiga kort och flerdelade/dubbelsidiga kort (`card_faces`).
+ * Konverterar ett rått Scryfall-kort till MtgCard (stödjer även dubbelsidiga `card_faces`).
  */
 export function normalizeScryfallCard(raw: ScryfallRawCard): MtgCard {
   const cardFaces =
-    Array.isArray(raw.card_faces) && raw.card_faces.length > 0
-      ? raw.card_faces.map(normalizeCardFace)
+    raw.card_faces && raw.card_faces.length > 0
+      ? raw.card_faces.map(
+          (face): CardFace => ({
+            name: face.name,
+            manaCost: face.mana_cost ?? "",
+            typeLine: face.type_line ?? "",
+            oracleText: face.oracle_text ?? "",
+            ...(face.power !== undefined ? { power: face.power } : {}),
+            ...(face.toughness !== undefined
+              ? { toughness: face.toughness }
+              : {}),
+            ...(face.loyalty !== undefined ? { loyalty: face.loyalty } : {}),
+            ...(face.image_uris
+              ? { imageUris: normalizeImageUris(face.image_uris) }
+              : {}),
+          })
+        )
       : undefined;
 
-  const topLevelImages = normalizeImageUris(raw.image_uris);
-  const firstFaceImages = cardFaces?.find((face) => face.imageUris)?.imageUris;
-  const imageUris = topLevelImages ?? firstFaceImages ?? null;
+  const imageUris =
+    normalizeImageUris(raw.image_uris) ??
+    cardFaces?.find((face) => face.imageUris)?.imageUris ??
+    null;
 
-  let manaCost = raw.mana_cost ?? "";
-  if (!manaCost && cardFaces) {
-    const faceCosts = cardFaces
-      .map((face) => face.manaCost.trim())
-      .filter((cost) => cost.length > 0);
-    manaCost = faceCosts.join(" // ");
-  }
-
-  let oracleText = raw.oracle_text ?? "";
-  if (!oracleText && cardFaces) {
-    oracleText = cardFaces
-      .map((face) => face.oracleText.trim())
-      .filter((text) => text.length > 0)
-      .join("\n---\n");
-  }
-
-  let typeLine = raw.type_line ?? "";
-  if (!typeLine && cardFaces) {
-    typeLine = cardFaces
-      .map((face) => face.typeLine.trim())
-      .filter((line) => line.length > 0)
-      .join(" // ");
-  }
-
-  let colors = normalizeColors(raw.colors);
-  if (colors.length === 0 && !raw.colors && Array.isArray(raw.card_faces)) {
-    const faceColors = raw.card_faces.flatMap((face) => face.colors ?? []);
-    colors = normalizeColors(faceColors);
-  }
+  const colors = raw.colors
+    ? normalizeColors(raw.colors)
+    : normalizeColors(raw.card_faces?.flatMap((face) => face.colors ?? []));
 
   return {
     scryfallId: raw.id,
     oracleId: raw.oracle_id ?? raw.id,
     name: raw.name,
-    manaCost,
+    manaCost: raw.mana_cost ?? joinFaces(cardFaces, (f) => f.manaCost, " // "),
     cmc: typeof raw.cmc === "number" && Number.isFinite(raw.cmc) ? raw.cmc : 0,
-    typeLine,
-    oracleText,
+    typeLine: raw.type_line ?? joinFaces(cardFaces, (f) => f.typeLine, " // "),
+    oracleText:
+      raw.oracle_text ?? joinFaces(cardFaces, (f) => f.oracleText, "\n---\n"),
     colors,
     colorIdentity: normalizeColors(raw.color_identity),
     legalities: normalizeLegalities(raw.legalities),

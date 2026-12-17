@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { fetchPlayableSets, ScryfallApiError } from "@/lib/scryfall/client";
+import { fetchPlayableSets } from "@/lib/scryfall/client";
+import { scryfallErrorResponse } from "@/lib/scryfall/route-error";
 
 export async function GET() {
   try {
@@ -7,7 +8,6 @@ export async function GET() {
     return NextResponse.json(
       { sets },
       {
-        status: 200,
         headers: {
           "Cache-Control":
             "public, s-maxage=21600, stale-while-revalidate=86400",
@@ -15,16 +15,10 @@ export async function GET() {
       }
     );
   } catch (error) {
-    if (error instanceof ScryfallApiError) {
-      return NextResponse.json(
-        { error: error.details ?? error.message },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json(
-      { error: "Kunde inte hämta sets från Scryfall API." },
-      { status: 502 }
+    return scryfallErrorResponse(
+      error,
+      "Kunde inte hämta sets från Scryfall API.",
+      false
     );
   }
 }

@@ -17,11 +17,7 @@ export type UpdateDeckInput = Partial<
   Pick<Deck, "name" | "description" | "format" | "cards">
 >;
 
-/**
- * Lagringskontrakt för decks.
- * Används i Fas 1 med LocalStorage och kan i Fas 2 bytas ut mot PostgreSQL/API
- * utan att UI-komponenterna behöver skrivas om.
- */
+/** Lagringskontrakt för decks (LocalStorage i Fas 1, utbytbart i Fas 2). */
 export interface DeckRepository {
   listDecks(): Deck[];
   getDeck(id: string): Deck | null;
@@ -33,67 +29,37 @@ export interface DeckRepository {
 
 const VALID_FORMATS = new Set<string>(DECK_FORMATS);
 
+function clone<T>(value: T): T {
+  return structuredClone(value);
+}
+
 function generateId(): string {
-  if (
-    typeof globalThis.crypto !== "undefined" &&
-    typeof globalThis.crypto.randomUUID === "function"
-  ) {
-    return globalThis.crypto.randomUUID();
-  }
-
-  return `deck-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return globalThis.crypto?.randomUUID?.() ??
+    `deck-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function cloneDeck(deck: Deck): Deck {
-  if (typeof structuredClone === "function") {
-    return structuredClone(deck);
-  }
-  return JSON.parse(JSON.stringify(deck)) as Deck;
-}
-
-function isValidDeckRecord(value: unknown): value is Deck {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const candidate = value as Record<string, unknown>;
+function isValidDeck(value: unknown): value is Deck {
+  if (typeof value !== "object" || value === null) return false;
+  const d = value as Record<string, unknown>;
   return (
-    typeof candidate.id === "string" &&
-    candidate.id.length > 0 &&
-    typeof candidate.name === "string" &&
-    typeof candidate.description === "string" &&
-    typeof candidate.format === "string" &&
-    VALID_FORMATS.has(candidate.format) &&
-    Array.isArray(candidate.cards) &&
-    typeof candidate.createdAt === "string" &&
-    typeof candidate.updatedAt === "string" &&
-    candidate.schemaVersion === DECK_SCHEMA_VERSION
+    typeof d.id === "string" &&
+    d.id.length > 0 &&
+    typeof d.name === "string" &&
+    typeof d.description === "string" &&
+    typeof d.format === "string" &&
+    VALID_FORMATS.has(d.format) &&
+    Array.isArray(d.cards) &&
+    typeof d.createdAt === "string" &&
+    typeof d.updatedAt === "string" &&
+    d.schemaVersion === DECK_SCHEMA_VERSION
   );
 }
 
-function sortDecksByUpdatedDesc(decks: Deck[]): Deck[] {
-  return [...decks].sort((a, b) => {
-    const timeDiff =
-      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-    if (!Number.isNaN(timeDiff) && timeDiff !== 0) {
-      return timeDiff;
-    }
-    return b.updatedAt.localeCompare(a.updatedAt);
-  });
-}
-
 export class LocalStorageDeckRepository implements DeckRepository {
-  private readonly storageKey: string;
-
-  constructor(storageKey: string = DECKS_STORAGE_KEY) {
-    this.storageKey = storageKey;
-  }
+  constructor(private readonly storageKey: string = DECKS_STORAGE_KEY) {}
 
   private getStorage(): Storage | null {
-    if (typeof window === "undefined") {
-      return null;
-    }
-
+    if (typeof window === "undefined") return null;
     try {
       return window.localStorage ?? null;
     } catch {
@@ -101,61 +67,49 @@ export class LocalStorageDeckRepository implements DeckRepository {
     }
   }
 
-  private readAllRaw(): Deck[] {
+  private readAll(): Deck[] {
     const storage = this.getStorage();
-    if (!storage) {
-      return [];
-    }
+    if (!storage) return [];
 
     try {
       const raw = storage.getItem(this.storageKey);
-      if (!raw) {
-        return [];
-      }
-
+      if (!raw) return [];
       const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-
-      return parsed.filter(isValidDeckRecord).map(cloneDeck);
+      return Array.isArray(parsed) ? parsed.filter(isValidDeck).map(clone) : [];
     } catch {
       return [];
     }
   }
 
-  private writeAllRaw(decks: Deck[]): void {
+  private writeAll(decks: Deck[]): void {
     const storage = this.getStorage();
-    if (!storage) {
-      return;
-    }
-
+    if (!storage) return;
     try {
       storage.setItem(this.storageKey, JSON.stringify(decks));
     } catch {
-      // Ignorera lagringsfel (t.ex. quota exceeded eller blockerat privat läge)
+      // Ignorera lagringsfel (t.ex. full kvot eller blockerat privat läge)
     }
   }
 
   listDecks(): Deck[] {
-    return sortDecksByUpdatedDesc(this.readAllRaw());
+    return this.readAll().sort((a, b) =>
+      b.updatedAt.localeCompare(a.updatedAt)
+    );
   }
 
   getDeck(id: string): Deck | null {
-    const found = this.readAllRaw().find((deck) => deck.id === id);
-    return found ? cloneDeck(found) : null;
+    const found = this.readAll().find((deck) => deck.id === id);
+    return found ? clone(found) : null;
   }
 
   createDeck(input: CreateDeckInput): Deck {
-    const trimmedName = input.name.trim();
-    if (!trimmedName) {
-      throw new Error("Decknamn får inte vara tomt.");
-    }
+    const name = input.name.trim();
+    if (!name) throw new Error("Decknamn får inte vara tomt.");
 
     const now = new Date().toISOString();
-    const newDeck: Deck = {
+    const deck: Deck = {
       id: generateId(),
-      name: trimmedName,
+      name,
       description: (input.description ?? "").trim(),
       format: input.format,
       cards: [],
@@ -164,59 +118,46 @@ export class LocalStorageDeckRepository implements DeckRepository {
       schemaVersion: DECK_SCHEMA_VERSION,
     };
 
-    const decks = this.readAllRaw();
-    decks.push(newDeck);
-    this.writeAllRaw(decks);
-
-    return cloneDeck(newDeck);
+    const decks = this.readAll();
+    decks.push(deck);
+    this.writeAll(decks);
+    return clone(deck);
   }
 
   updateDeck(id: string, updater: UpdateDeckInput): Deck | null {
-    const decks = this.readAllRaw();
+    const decks = this.readAll();
     const index = decks.findIndex((deck) => deck.id === id);
-    if (index === -1) {
-      return null;
-    }
+    if (index === -1) return null;
 
     const existing = decks[index];
-    const nextName =
-      updater.name !== undefined ? updater.name.trim() : existing.name;
-    if (!nextName) {
-      throw new Error("Decknamn får inte vara tomt.");
-    }
+    const name = updater.name !== undefined ? updater.name.trim() : existing.name;
+    if (!name) throw new Error("Decknamn får inte vara tomt.");
 
-    const updatedDeck: Deck = {
+    const updated: Deck = {
       ...existing,
-      name: nextName,
+      name,
       description:
         updater.description !== undefined
           ? updater.description.trim()
           : existing.description,
       format: updater.format ?? existing.format,
-      cards:
-        updater.cards !== undefined
-          ? cloneDeck({ ...existing, cards: updater.cards }).cards
-          : existing.cards,
+      cards: updater.cards !== undefined ? clone(updater.cards) : existing.cards,
       updatedAt: new Date().toISOString(),
     };
 
-    decks[index] = updatedDeck;
-    this.writeAllRaw(decks);
-
-    return cloneDeck(updatedDeck);
+    decks[index] = updated;
+    this.writeAll(decks);
+    return clone(updated);
   }
 
   duplicateDeck(id: string): Deck | null {
-    const decks = this.readAllRaw();
+    const decks = this.readAll();
     const original = decks.find((deck) => deck.id === id);
-    if (!original) {
-      return null;
-    }
+    if (!original) return null;
 
     const now = new Date().toISOString();
-    const clonedOriginal = cloneDeck(original);
     const copy: Deck = {
-      ...clonedOriginal,
+      ...clone(original),
       id: generateId(),
       name: `${original.name} (Kopia)`,
       createdAt: now,
@@ -225,19 +166,15 @@ export class LocalStorageDeckRepository implements DeckRepository {
     };
 
     decks.push(copy);
-    this.writeAllRaw(decks);
-
-    return cloneDeck(copy);
+    this.writeAll(decks);
+    return clone(copy);
   }
 
   deleteDeck(id: string): boolean {
-    const decks = this.readAllRaw();
-    const nextDecks = decks.filter((deck) => deck.id !== id);
-    if (nextDecks.length === decks.length) {
-      return false;
-    }
-
-    this.writeAllRaw(nextDecks);
+    const decks = this.readAll();
+    const remaining = decks.filter((deck) => deck.id !== id);
+    if (remaining.length === decks.length) return false;
+    this.writeAll(remaining);
     return true;
   }
 }
