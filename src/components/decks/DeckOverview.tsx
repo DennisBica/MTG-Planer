@@ -17,6 +17,7 @@ import {
   type DeckFormValues,
 } from "@/components/decks/DeckFormModal";
 import { DeleteDeckModal } from "@/components/decks/DeleteDeckModal";
+import { MANA_COLOR_STYLES } from "@/lib/mtg-colors";
 import { useDecks } from "@/lib/storage/use-decks";
 import {
   DECK_FORMATS,
@@ -28,52 +29,33 @@ import {
   type ManaColor,
 } from "@/types/mtg";
 
-const COLOR_DOT_STYLES: Record<ManaColor, string> = {
-  W: "bg-amber-100 text-stone-900 border-amber-300",
-  U: "bg-sky-500 text-slate-950 border-sky-300",
-  B: "bg-zinc-800 text-zinc-100 border-zinc-500",
-  R: "bg-red-500 text-white border-red-300",
-  G: "bg-emerald-600 text-white border-emerald-400",
-};
+function summarizeDeck(deck: Deck) {
+  const presentColors = new Set<ManaColor>();
+  let mainAndCommander = 0;
+  let sideboard = 0;
 
-function getDeckColors(deck: Deck): ManaColor[] {
-  const present = new Set<ManaColor>();
   for (const item of deck.cards) {
-    if (item.board === "maybe") {
-      continue;
-    }
-    const sourceColors =
+    if (item.board === "maybe") continue;
+    if (item.board === "side") sideboard += item.quantity;
+    else mainAndCommander += item.quantity;
+
+    const colors =
       item.card.colorIdentity.length > 0
         ? item.card.colorIdentity
         : item.card.colors;
-    for (const color of sourceColors) {
-      present.add(color);
-    }
+    for (const color of colors) presentColors.add(color);
   }
-  return MANA_COLORS.filter((c) => present.has(c));
-}
 
-function getDeckCardCounts(deck: Deck): {
-  mainAndCommander: number;
-  sideboard: number;
-} {
-  let mainAndCommander = 0;
-  let sideboard = 0;
-  for (const item of deck.cards) {
-    if (item.board === "main" || item.board === "commander") {
-      mainAndCommander += item.quantity;
-    } else if (item.board === "side") {
-      sideboard += item.quantity;
-    }
-  }
-  return { mainAndCommander, sideboard };
+  return {
+    colors: MANA_COLORS.filter((c) => presentColors.has(c)),
+    mainAndCommander,
+    sideboard,
+  };
 }
 
 function formatUpdatedAt(isoDate: string): string {
   const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
+  if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("sv-SE", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -92,21 +74,21 @@ export function DeckOverview() {
   const [deckToDelete, setDeckToDelete] = useState<Deck | null>(null);
 
   const filteredDecks = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLowerCase();
+    const query = searchTerm.trim().toLowerCase();
     return decks.filter((deck) => {
-      if (formatFilter && deck.format !== formatFilter) {
-        return false;
-      }
-      if (normalizedSearch) {
-        const nameMatch = deck.name.toLowerCase().includes(normalizedSearch);
-        const descMatch = deck.description
-          .toLowerCase()
-          .includes(normalizedSearch);
-        return nameMatch || descMatch;
-      }
-      return true;
+      if (formatFilter && deck.format !== formatFilter) return false;
+      if (!query) return true;
+      return (
+        deck.name.toLowerCase().includes(query) ||
+        deck.description.toLowerCase().includes(query)
+      );
     });
   }, [decks, searchTerm, formatFilter]);
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setFormatFilter("");
+  };
 
   const handleFormSubmit = (values: DeckFormValues) => {
     if (formState.mode === "edit") {
@@ -115,11 +97,6 @@ export function DeckOverview() {
       createDeck(values);
     }
     setFormState({ mode: "closed" });
-  };
-
-  const handleConfirmDelete = (deckId: string) => {
-    deleteDeck(deckId);
-    setDeckToDelete(null);
   };
 
   const hasFilters = searchTerm.trim().length > 0 || formatFilter !== "";
@@ -154,7 +131,6 @@ export function DeckOverview() {
         </button>
       </div>
 
-      {/* Sök & Format-filter (visas när det finns sparade decks) */}
       {decks.length > 0 && (
         <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface p-3.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -192,10 +168,7 @@ export function DeckOverview() {
             {hasFilters && (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchTerm("");
-                  setFormatFilter("");
-                }}
+                onClick={clearFilters}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-background px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -206,7 +179,6 @@ export function DeckOverview() {
         </div>
       )}
 
-      {/* Tom-tillstånd: inga decks alls */}
       {decks.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border-subtle bg-surface/70 px-6 py-12 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
@@ -216,8 +188,8 @@ export function DeckOverview() {
             Du har inga sparade decks ännu — skapa ditt första bygge!
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-            Börja med att välja namn och format (t.ex. Commander eller
-            Standard). Dina decks sparas lokalt i webbläsaren.
+            Välj namn och format (t.ex. Commander eller Standard). Dina decks
+            sparas lokalt i webbläsaren.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -239,7 +211,6 @@ export function DeckOverview() {
         </div>
       )}
 
-      {/* Tom-tillstånd: filter gav 0 träffar */}
       {decks.length > 0 && filteredDecks.length === 0 && (
         <div className="rounded-xl border border-border-subtle bg-surface p-8 text-center">
           <p className="text-base font-semibold text-foreground">
@@ -250,10 +221,7 @@ export function DeckOverview() {
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSearchTerm("");
-              setFormatFilter("");
-            }}
+            onClick={clearFilters}
             className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -262,12 +230,10 @@ export function DeckOverview() {
         </div>
       )}
 
-      {/* Deck-kort */}
       {filteredDecks.length > 0 && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredDecks.map((deck) => {
-            const colors = getDeckColors(deck);
-            const { mainAndCommander, sideboard } = getDeckCardCounts(deck);
+            const { colors, mainAndCommander, sideboard } = summarizeDeck(deck);
 
             return (
               <article
@@ -289,7 +255,7 @@ export function DeckOverview() {
                           <span
                             key={color}
                             title={MANA_COLOR_LABELS[color]}
-                            className={`inline-flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${COLOR_DOT_STYLES[color]}`}
+                            className={`inline-flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${MANA_COLOR_STYLES[color]}`}
                           >
                             {color}
                           </span>
@@ -387,7 +353,10 @@ export function DeckOverview() {
       <DeleteDeckModal
         deck={deckToDelete}
         onCancel={() => setDeckToDelete(null)}
-        onConfirm={handleConfirmDelete}
+        onConfirm={(deckId) => {
+          deleteDeck(deckId);
+          setDeckToDelete(null);
+        }}
       />
     </section>
   );
