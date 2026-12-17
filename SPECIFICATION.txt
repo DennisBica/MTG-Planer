@@ -1,0 +1,144 @@
+================================================================================
+SPECIFIKATION: MTG-PLANER (MAGIC: THE GATHERING DECKBUILDER)
+================================================================================
+Version: 0.1 (Utkast)
+Datum: 2026-12-17
+Projektnamn: MTG-Planer
+Repository: https://github.com/DennisBica/MTG-Planer
+
+--------------------------------------------------------------------------------
+1. PROJEKTÖVERSIKT & VISION
+--------------------------------------------------------------------------------
+Syftet med applikationen är att skapa en modern, snabb och lättanvänd webbapp
+för Magic: The Gathering (MTG) som gör det enklare att planera, strukturera,
+testa och förfina olika decks ("builds").
+
+Appen ska byggas som en webbapplikation hostad på Vercel så att den är enkel
+att driftsätta, dela och använda för flera användare. Utvecklingen sker stegvis
+i tydliga faser — från en stabil kärna för kortsök och deckbuilding till
+prisberäkning, AI-stöd och meta-sammanställningar.
+
+--------------------------------------------------------------------------------
+2. FUNKTIONELLA KRAV (UPPDELAT I FASER)
+--------------------------------------------------------------------------------
+
+=== FAS 1: MVP - Kortsök, Deckbuilding & Legalitet ===
+
+1.1 Komplett kortsökning
+- Sök bland samtliga Magic: The Gathering-kort direkt i appen.
+- Filtrering på namn, färg / color identity, mana cost (CMC), korttyp,
+  regeltext, set och format-legalitet.
+- Tydlig kortvisning med högupplöst bild, oracle-text, mana cost och legalitet.
+
+1.2 Skapa, strukturera och hantera decks ("builds")
+- Skapa, redigera, duplicera och ta bort decks.
+- Välja format för varje deck (t.ex. Commander/EDH, Standard, Modern,
+  Pioneer, Pauper, Legacy, Vintage, Casual).
+- Dela in kort i zoner: Commander, Mainboard, Sideboard och Maybeboard.
+- Möjlighet att organisera kort i egna kategorier/taggar (t.ex. Ramp, Draw,
+  Removal, Wincon) för att lättare tänka ut strategin bakom sitt bygge.
+- Import och export av decklistor i vanlig textformat (t.ex. Arena/MTGO-format).
+
+1.3 Format- & legalitetskontroll
+- Automatisk kontroll av om decket är legalt i valt format.
+- Tydlig visning av eventuella fel/varningar, till exempel:
+  * Ogiltiga eller bannlysta (banned/restricted) kort för formatet.
+  * Fel antal kort (t.ex. minst 60 i Standard, exakt 100 i Commander).
+  * För många kopior av samma kort (max 4 i 60-kortsformat, singleton i
+    Commander med undantag för basic lands och specialkort).
+  * Color Identity-kontroll för Commander.
+- Snabb överblick över vilka andra format decket är legalt i.
+
+1.4 Deckstatistik & enkelt testande (Playtest / Goldfish)
+- Visuell överblick över mana curve, färgfördelning och korttypsfördelning.
+- Enkel testfunktion ("goldfishing") för att fritt experimentera med decket:
+  * Dra starthand (7 kort) och ta mulligan.
+  * Dra nästa kort, spela ut kort på en enkel yta och testa flödet i bygget.
+
+=== FAS 2: Användare, Delning & Prisberäkning ===
+
+2.1 Konton & delbara decks
+- Inloggning så att flera användare kan spara sina egna decks i molnet.
+- Möjlighet att göra ett deck publikt eller privat samt dela via länk.
+
+2.2 Prisuppskattning & köp-API
+- Visa uppskattat pris per kort och total kostnad för hela decket.
+- Stöd för valuta/marknad (t.ex. EUR via Cardmarket och USD via TCGplayer).
+- Förbereda för framtida direktintegration mot API från kortbutik/marknadsplats
+  för aktuella priser och enkel köplista.
+
+=== FAS 3: AI-assistent för förslag & kritik ===
+
+3.1 Deck-analys och kritik
+- AI som analyserar ett helt deck och ger konstruktiv feedback på bl.a.
+  mana base, mana curve, synergier, svagheter och balans (t.ex. för lite
+  removal eller card draw).
+
+3.2 Kortförslag & Draft-stöd
+- AI-förslag på kort som passar strategin, formatet och eventuell budget.
+- Interaktivt läge där man kan bolla idéer eller få förslag löpande medan man
+  draftar eller bygger ett nytt deck.
+
+=== FAS 4: Online Meta & Deck-sammanställning ===
+
+4.1 Sammanställning av populära builds online
+- Hämta och sammanställa populära decks och arketyper från publika källor
+  (t.ex. populära Commanders eller aktuella Standard-decks).
+- Filtrera utifrån vad man vill bygga (t.ex. specifik Commander, färgkombination
+  eller arketyp) för att få inspiration och jämföra med sina egna decks.
+
+--------------------------------------------------------------------------------
+3. FÖRESLAGEN TEKNISK ARKITEKTUR
+--------------------------------------------------------------------------------
+- Ramverk: Next.js (App Router) med TypeScript
+  * Fullstack-stöd (frontend + API-routes i samma repo) och förstklassigt stöd
+    för hosting på Vercel.
+- Styling & UI: Tailwind CSS (eventuellt tillsammans med shadcn/ui för snygga
+  och tillgängliga komponenter).
+- MTG-data & Priser: Scryfall API (https://api.scryfall.com)
+  * Gratis, komplett och uppdaterad databas för alla MTG-kort, bilder,
+    format-legaliteter samt prisdata (TCGplayer & Cardmarket).
+  * Cachning på server/klient för att hålla appen snabb och respektera
+    Scryfalls rate limits.
+- Lagring & Databas:
+  * Fas 1 (snabb start): Lokal lagring (LocalStorage) eller direkt PostgreSQL.
+  * Fas 2+: PostgreSQL (t.ex. Supabase eller Neon) med Prisma eller Drizzle ORM,
+    samt autentisering (t.ex. Supabase Auth eller NextAuth/Auth.js).
+- AI-integration (Fas 3): Vercel AI SDK kopplat till valfri LLM.
+- Hosting & Versionshantering: GitHub + Vercel (automatiska deploys vid push).
+
+--------------------------------------------------------------------------------
+4. ÖVERGRIPANDE DATAMODELL
+--------------------------------------------------------------------------------
+- User
+  * id, email, displayName, createdAt
+
+- Deck
+  * id, userId, name, description, format, isPublic, createdAt, updatedAt
+
+- DeckCard
+  * id, deckId, scryfallId, cardName, quantity, board (commander/main/side/maybe),
+    customCategory (t.ex. "Ramp", "Removal")
+
+- CardCache (valfri cache för snabb laddning & prisdata)
+  * scryfallId, oracleId, name, manaCost, cmc, typeLine, colors, colorIdentity,
+    legalities (JSON), prices (JSON), imageUris (JSON), updatedAt
+
+--------------------------------------------------------------------------------
+5. ICKE-FUNKTIONELLA KRAV & RIKTLINJER
+--------------------------------------------------------------------------------
+- Prestanda: Snabb sökning med debounce och cachade resultat.
+- Responsivitet: Fungera bra på både dator (primärt för deckbuilding) och mobil.
+- Juridik & API-regler:
+  * Följa Scryfalls API-riktlinjer (User-Agent, rimlig request-takt, caching).
+  * Följa Wizards of the Coast Fan Content Policy (tydlig disclaimer om att
+    appen är ett inofficiellt fan-projekt).
+
+--------------------------------------------------------------------------------
+6. NÄSTA STEG
+--------------------------------------------------------------------------------
+1. Granska denna specifikation och justera detaljer/prioriteringar vid behov.
+2. Bestämma projektnamn och mappnamn.
+3. Sätta upp GitHub-repository och grundläggande projektstruktur (git init,
+   README, .gitignore, Next.js-mall och koppling till Vercel).
+================================================================================
