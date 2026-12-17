@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layers, Menu, Search, Sparkles, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Mina Decks", icon: Layers },
-  { href: "/cards", label: "Kortsök", icon: Search },
+  { href: "/", label: "Mina Decks" },
+  { href: "/cards", label: "Kortsök" },
 ] as const;
 
 export function Navbar() {
@@ -22,41 +22,39 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-foreground transition-colors hover:text-accent"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/15 text-accent ring-1 ring-accent/30">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span>MTG-Planer</span>
-        </Link>
+    <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface">
+      <div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="flex h-full items-center gap-7">
+          <Link
+            href="/"
+            className="text-sm font-bold tracking-tight text-foreground transition-colors hover:text-accent"
+          >
+            MTG-Planer
+          </Link>
 
-        <nav
-          aria-label="Huvudnavigering"
-          className="hidden items-center gap-1 sm:flex"
-        >
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = isActive(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-accent/15 text-accent ring-1 ring-accent/30"
-                    : "text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
-                }`}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+          <nav
+            aria-label="Huvudnavigering"
+            className="hidden h-full items-center gap-5 sm:flex"
+          >
+            {NAV_ITEMS.map(({ href, label }) => {
+              const active = isActive(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex h-full items-center border-b-2 px-0.5 text-sm font-medium transition-colors ${
+                    active
+                      ? "border-accent text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
         <button
           type="button"
@@ -64,12 +62,12 @@ export function Navbar() {
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
           aria-label={mobileMenuOpen ? "Stäng meny" : "Öppna meny"}
-          className="inline-flex items-center justify-center rounded-lg p-2 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground sm:hidden"
+          className="inline-flex items-center justify-center rounded p-1.5 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground sm:hidden"
         >
           {mobileMenuOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-4 w-4" aria-hidden="true" />
           )}
         </button>
       </div>
@@ -78,10 +76,10 @@ export function Navbar() {
         <nav
           id="mobile-navigation"
           aria-label="Mobilnavigering"
-          className="border-t border-border-subtle bg-surface px-4 py-3 sm:hidden"
+          className="border-t border-border-subtle bg-surface px-4 py-2 sm:hidden"
         >
-          <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          <div className="flex flex-col">
+            {NAV_ITEMS.map(({ href, label }) => {
               const active = isActive(href);
               return (
                 <Link
@@ -89,14 +87,13 @@ export function Navbar() {
                   href={href}
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`border-l-2 py-2 pl-3 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-accent/15 text-accent ring-1 ring-accent/30"
-                      : "text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
+                      ? "border-accent text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span>{label}</span>
+                  {label}
                 </Link>
               );
             })}

@@ -1,7 +1,8 @@
 "use client";
 
 import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
-import { MANA_COLOR_STYLES, MANA_FILTER_OPTIONS } from "@/lib/mtg-colors";
+import { ManaSymbol } from "@/components/cards/ManaCost";
+import { MANA_FILTER_OPTIONS } from "@/lib/mtg-colors";
 import type { NormalizedMtgSet } from "@/lib/scryfall/normalizer";
 import type {
   ColorFilterMode,
@@ -135,14 +136,15 @@ export function CardSearchFilters({
                     type="button"
                     onClick={() => toggleColor(value)}
                     aria-pressed={selected}
+                    aria-label={value}
                     title={label}
-                    className={`h-8 min-w-8 rounded-full border px-2 font-mono text-xs font-bold transition-all ${
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
                       selected
-                        ? `${MANA_COLOR_STYLES[value]} ring-2 ring-accent/70`
-                        : "border-border-subtle bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                        ? "border-accent bg-surface-elevated opacity-100 ring-2 ring-accent/70"
+                        : "border-border-subtle bg-background opacity-55 grayscale-[35%] hover:border-foreground/40 hover:opacity-100 hover:grayscale-0"
                     }`}
                   >
-                    {value}
+                    <ManaSymbol symbol={value} size="md" decorative />
                   </button>
                 );
               })}

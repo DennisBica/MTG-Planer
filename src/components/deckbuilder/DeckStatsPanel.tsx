@@ -1,8 +1,8 @@
 "use client";
 
 import { BarChart3 } from "lucide-react";
+import { ManaSymbol } from "@/components/cards/ManaCost";
 import {
-  MANA_COLOR_STYLES,
   MANA_FILTER_OPTIONS,
   type ManaColorOrColorless,
 } from "@/lib/mtg-colors";
@@ -157,11 +157,7 @@ export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
                 <div key={value} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-2 font-medium text-foreground">
-                      <span
-                        className={`inline-flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${MANA_COLOR_STYLES[value]}`}
-                      >
-                        {value}
-                      </span>
+                      <ManaSymbol symbol={value} size="sm" decorative />
                       <span>{label}</span>
                     </span>
                     <span className="font-mono text-muted-foreground">
