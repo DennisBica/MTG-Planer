@@ -6,14 +6,17 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpDown,
+  BarChart3,
   ChevronDown,
   ChevronUp,
   Eye,
+  Layers,
   Search,
 } from "lucide-react";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
 import { CardSearchPanel } from "@/components/cards/CardSearchPanel";
 import { DeckLegalityPanel } from "@/components/deckbuilder/DeckLegalityPanel";
+import { DeckStatsPanel } from "@/components/deckbuilder/DeckStatsPanel";
 import { DeckZoneList } from "@/components/deckbuilder/DeckZoneList";
 import { ImportExportModal } from "@/components/deckbuilder/ImportExportModal";
 import {
@@ -28,6 +31,7 @@ import {
   getLegalFormatsOverview,
   validateDeck,
 } from "@/lib/legality/validate-deck";
+import { calculateDeckStats } from "@/lib/stats/deck-stats";
 import { useDeck, useDecks } from "@/lib/storage/use-decks";
 import {
   BOARD_ZONES,
@@ -47,6 +51,7 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
   const deck = useDeck(deckId);
   const { updateDeck } = useDecks();
 
+  const [activeTab, setActiveTab] = useState<"list" | "stats">("list");
   const [showSearch, setShowSearch] = useState(true);
   const [showImportExport, setShowImportExport] = useState(false);
   const [targetBoard, setTargetBoard] = useState<BoardZone>("main");
@@ -62,8 +67,12 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
     () => (deck ? getLegalFormatsOverview(deck) : []),
     [deck]
   );
+  const stats = useMemo(
+    () => (deck ? calculateDeckStats(deck) : null),
+    [deck]
+  );
 
-  if (!deck || !validation) {
+  if (!deck || !validation || !stats) {
     return (
       <section className="mx-auto max-w-xl rounded-2xl border border-border-subtle bg-surface p-8 text-center">
         <h1 className="text-xl font-bold text-foreground">
@@ -273,8 +282,47 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
         </div>
       )}
 
-      {/* Tvåkolumns arbetsyta på desktop: Decklista + Kortförhandsvisning */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px] lg:items-start">
+      {/* Flikar: Decklista / Statistik */}
+      <div
+        role="tablist"
+        aria-label="Deckvyer"
+        className="inline-flex rounded-lg border border-border-subtle bg-surface p-1 text-xs"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "list"}
+          onClick={() => setActiveTab("list")}
+          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-semibold transition-colors ${
+            activeTab === "list"
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Decklista</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "stats"}
+          onClick={() => setActiveTab("stats")}
+          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-semibold transition-colors ${
+            activeTab === "stats"
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Statistik</span>
+        </button>
+      </div>
+
+      {activeTab === "stats" ? (
+        <DeckStatsPanel stats={stats} />
+      ) : (
+        /* Tvåkolumns arbetsyta på desktop: Decklista + Kortförhandsvisning */
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px] lg:items-start">
         <DeckZoneList
           deck={deck}
           groupMode={groupMode}
@@ -333,7 +381,8 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
             </p>
           )}
         </aside>
-      </div>
+        </div>
+      )}
 
       <CardDetailModal
         card={inspectedCard}
