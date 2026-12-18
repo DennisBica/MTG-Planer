@@ -55,7 +55,7 @@ const FORMAT_OPTIONS: Exclude<DeckFormat, "casual">[] = [
 ];
 
 const FIELD_CLASS =
-  "rounded-lg border border-border-subtle bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none";
+  "h-9 rounded-md border border-border-subtle bg-surface px-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none";
 
 export function CardSearchFilters({
   filters,
@@ -75,11 +75,11 @@ export function CardSearchFilters({
   };
 
   return (
-    <div className="rounded-xl border border-border-subtle bg-surface p-4">
-      <div className="flex flex-col gap-3 sm:flex-row">
+    <div className="space-y-3 border-b border-border-subtle pb-4">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <input
@@ -88,7 +88,7 @@ export function CardSearchFilters({
             onChange={(e) => onChange({ query: e.target.value })}
             placeholder="Sök kortnamn eller Scryfall-syntax (t.ex. Sol Ring, Lightning Bolt)..."
             aria-label="Sök Magic-kort"
-            className="w-full rounded-lg border border-border-subtle bg-background py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            className="h-9 w-full rounded-md border border-border-subtle bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -97,12 +97,12 @@ export function CardSearchFilters({
             type="button"
             onClick={onToggleFilters}
             aria-expanded={showFilters}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent/50 sm:flex-none"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 sm:flex-none"
           >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Filter</span>
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground">
+              <span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-accent-foreground">
                 {activeFilterCount}
               </span>
             )}
@@ -112,9 +112,9 @@ export function CardSearchFilters({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-background px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-red-500/40 hover:text-foreground"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-subtle bg-background px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-red-500/40 hover:text-foreground"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Rensa filter</span>
             </button>
           )}
@@ -122,11 +122,11 @@ export function CardSearchFilters({
       </div>
 
       {showFilters && (
-        <div className="mt-4 space-y-4 border-t border-border-subtle pt-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Färger:
+        <div className="space-y-3 pt-1">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-medium text-muted-foreground">
+                Färger
               </span>
               {MANA_FILTER_OPTIONS.map(({ value, label }) => {
                 const selected = filters.colors.includes(value);
@@ -138,20 +138,20 @@ export function CardSearchFilters({
                     aria-pressed={selected}
                     aria-label={value}
                     title={label}
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-all ${
                       selected
                         ? "border-accent bg-surface-elevated opacity-100 ring-2 ring-accent/70"
-                        : "border-border-subtle bg-background opacity-55 grayscale-[35%] hover:border-foreground/40 hover:opacity-100 hover:grayscale-0"
+                        : "border-border-subtle bg-surface opacity-55 grayscale-[35%] hover:border-foreground/40 hover:opacity-100 hover:grayscale-0"
                     }`}
                   >
-                    <ManaSymbol symbol={value} size="md" decorative />
+                    <ManaSymbol symbol={value} size="sm" decorative />
                   </button>
                 );
               })}
             </div>
 
             <div
-              className="inline-flex rounded-lg border border-border-subtle bg-background p-0.5 text-xs"
+              className="inline-flex items-center gap-1 text-xs"
               role="group"
               aria-label="Färgläge"
             >
@@ -165,9 +165,9 @@ export function CardSearchFilters({
                   key={mode}
                   type="button"
                   onClick={() => onChange({ colorMode: mode })}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     filters.colorMode === mode
-                      ? "bg-accent text-accent-foreground"
+                      ? "bg-surface-elevated text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -177,7 +177,7 @@ export function CardSearchFilters({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
             <label className="flex flex-col gap-1 text-xs">
               <span className="font-medium text-muted-foreground">
                 Format-legalitet
@@ -220,7 +220,7 @@ export function CardSearchFilters({
               <span className="font-medium text-muted-foreground">
                 Mana Value (CMC)
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <input
                   type="number"
                   min={0}
@@ -229,7 +229,7 @@ export function CardSearchFilters({
                   onChange={(e) => onChange({ cmcMin: e.target.value })}
                   placeholder="Min"
                   aria-label="Min Mana Value"
-                  className={`w-full px-2.5 ${FIELD_CLASS}`}
+                  className={`w-full font-mono tabular-nums ${FIELD_CLASS}`}
                 />
                 <span className="text-muted-foreground">–</span>
                 <input
@@ -240,7 +240,7 @@ export function CardSearchFilters({
                   onChange={(e) => onChange({ cmcMax: e.target.value })}
                   placeholder="Max"
                   aria-label="Max Mana Value"
-                  className={`w-full px-2.5 ${FIELD_CLASS}`}
+                  className={`w-full font-mono tabular-nums ${FIELD_CLASS}`}
                 />
               </div>
             </div>

@@ -2,20 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Crown,
-  Eye,
-  Heart,
-  Layers,
-  Minus,
-  Play,
-  Plus,
-  RotateCcw,
-  Shuffle,
-  SkipForward,
-  Unlock,
-} from "lucide-react";
+import { ArrowLeft, Crown, Eye, Heart, Minus, Plus } from "lucide-react";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
 import { PlaytestCardTile } from "@/components/playtest/PlaytestCardTile";
 import { Modal } from "@/components/ui/Modal";
@@ -50,16 +37,16 @@ export function PlaytestBoard({ deckId }: PlaytestBoardProps) {
 
   if (!deck) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-border-subtle bg-surface p-8 text-center">
-        <h1 className="text-xl font-bold text-foreground">
+      <section className="mx-auto max-w-md py-12 text-center">
+        <h1 className="text-xl font-semibold text-foreground">
           Decket hittades inte
         </h1>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground"
+            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-hover"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Tillbaka till Mina Decks</span>
           </Link>
         </div>
@@ -74,20 +61,20 @@ export function PlaytestBoard({ deckId }: PlaytestBoardProps) {
 
   if (mainCount === 0) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-border-subtle bg-surface p-8 text-center">
-        <h1 className="text-xl font-bold text-foreground">
+      <section className="mx-auto max-w-md py-12 text-center">
+        <h1 className="text-xl font-semibold text-foreground">
           Lägg till kort i Mainboard först
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           {deck.name} har inga kort i Mainboard ännu. Gå tillbaka till
           deckbuildern och lägg till kort för att kunna provspela.
         </p>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <Link
             href={`/decks/${deck.id}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground"
+            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-hover"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Tillbaka till Deckbuilder</span>
           </Link>
         </div>
@@ -115,41 +102,43 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
   const topLibraryCard = game.library[0] ?? null;
 
   return (
-    <section className="space-y-5">
-      {/* Header & Kontrollrad */}
-      <div className="rounded-xl border border-border-subtle bg-surface p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <Link
-              href={`/decks/${deck.id}`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-accent"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Tillbaka till Deckbuilder</span>
-            </Link>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              Playtest: {deck.name}
-            </h1>
-          </div>
+    <section className="space-y-4">
+      {/* Kompakt enkelrads verktygslist */}
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-border-subtle pb-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Link
+            href={`/decks/${deck.id}`}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Deckbuilder</span>
+          </Link>
+          <span aria-hidden="true" className="text-border-subtle">
+            /
+          </span>
+          <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+            Playtest: {deck.name}
+          </h1>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Rundräknare */}
-            <div className="rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-xs font-semibold text-foreground">
-              Runda <span className="font-mono text-accent">{game.turn}</span>
-            </div>
+          <div className="flex items-center gap-2.5 pl-1 text-xs tabular-nums">
+            <span className="text-muted-foreground">
+              Runda{" "}
+              <strong className="font-mono font-semibold text-accent">
+                {game.turn}
+              </strong>
+            </span>
 
-            {/* Livräknare */}
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-background px-2 py-1 text-xs">
-              <Heart className="h-3.5 w-3.5 text-red-400" aria-hidden="true" />
+            <div className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface px-1.5 py-0.5">
+              <Heart className="h-3 w-3 text-red-400" aria-hidden="true" />
               <button
                 type="button"
                 onClick={() => setGame((s) => adjustLife(s, -1))}
                 aria-label="Minska liv"
                 className="rounded p-0.5 text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
               >
-                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                <Minus className="h-3 w-3" aria-hidden="true" />
               </button>
-              <span className="min-w-6 text-center font-mono font-bold text-foreground">
+              <span className="min-w-5 text-center font-mono font-semibold text-foreground">
                 {game.life}
               </span>
               <button
@@ -158,75 +147,70 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
                 aria-label="Öka liv"
                 className="rounded p-0.5 text-muted-foreground hover:bg-surface-elevated hover:text-foreground"
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <Plus className="h-3 w-3" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
 
-        {/* Spelknappar */}
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setGame((s) => nextTurn(s))}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
+            title="Untap alla och dra ett kort"
+            className="h-8 rounded-md bg-accent px-3 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
           >
-            <SkipForward className="h-4 w-4" aria-hidden="true" />
-            <span>Nästa runda (Untap & Dra)</span>
+            Nästa runda
           </button>
 
           <button
             type="button"
             onClick={() => setGame((s) => drawCard(s))}
             disabled={game.library.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated px-3 py-2 text-xs font-medium text-foreground hover:border-accent/50 disabled:opacity-50"
+            className="h-8 rounded-md border border-border-subtle bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 disabled:opacity-50"
           >
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Dra kort</span>
+            Dra kort
           </button>
 
           <button
             type="button"
             onClick={() => setGame((s) => untapAll(s))}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated px-3 py-2 text-xs font-medium text-foreground hover:border-accent/50"
+            className="h-8 rounded-md border border-border-subtle bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
           >
-            <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Untap alla</span>
+            Untap alla
           </button>
 
           <button
             type="button"
             onClick={() => setGame((s) => shuffleLibrary(s))}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated px-3 py-2 text-xs font-medium text-foreground hover:border-accent/50"
+            className="h-8 rounded-md border border-border-subtle bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
           >
-            <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Blanda lek</span>
+            Blanda lek
           </button>
 
           <button
             type="button"
             onClick={() => setGame(startNewGame(deck))}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs font-medium text-muted-foreground hover:border-accent/50 hover:text-foreground"
+            className="h-8 rounded-md border border-border-subtle bg-background px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-accent/50 hover:text-foreground"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Starta om</span>
+            Starta om
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Mulligan-banner */}
+      {/* Mulligan-rad */}
       {game.mulliganPhase !== "playing" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-accent/35 bg-accent/10 px-3.5 py-2.5 text-xs">
           <div>
             {game.mulliganPhase === "opening" ? (
-              <p className="font-semibold text-amber-200">
+              <p className="font-medium text-foreground">
                 Starthand ({game.hand.length} kort) — vill du behålla eller ta
                 mulligan?
               </p>
             ) : (
-              <p className="font-semibold text-amber-200">
+              <p className="font-medium text-foreground">
                 London Mulligan #{game.mulliganCount}: Klicka på{" "}
-                <strong className="text-white">
+                <strong className="font-mono text-accent">
                   {game.cardsToBottomRemaining}
                 </strong>{" "}
                 kort på handen för att lägga i botten av leken.
@@ -239,16 +223,15 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
               <button
                 type="button"
                 onClick={() => setGame((s) => keepHand(s))}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                className="h-7 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
               >
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Behåll hand</span>
+                Behåll hand
               </button>
             )}
             <button
               type="button"
               onClick={() => setGame((s) => takeMulligan(s))}
-              className="rounded-lg border border-amber-400/50 bg-amber-500/20 px-3.5 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-500/30"
+              className="h-7 rounded-md border border-accent/50 bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-accent"
             >
               Ta Mulligan
             </button>
@@ -256,17 +239,17 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
         </div>
       )}
 
-      {/* Huvudspelplan + Sidopanel */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_240px]">
-        {/* Battlefield */}
-        <div className="space-y-4 rounded-xl border border-border-subtle bg-surface/70 p-4">
+      {/* Spelplan + Sidopanel */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_224px]">
+        {/* Battlefield (öppen spelmatta) */}
+        <div className="flex min-h-[340px] flex-col justify-between gap-6 rounded-lg border border-border-subtle bg-surface/50 p-4">
           <div>
-            <h2 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 className="mb-3 text-xs font-medium tabular-nums text-muted-foreground">
               Battlefield – Spells & Permanenter ({battlefieldPermanents.length}
               )
             </h2>
             {battlefieldPermanents.length > 0 ? (
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {battlefieldPermanents.map((inst) => (
                   <PlaytestCardTile
                     key={inst.instanceId}
@@ -291,19 +274,19 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
                 ))}
               </div>
             ) : (
-              <p className="rounded-lg border border-dashed border-border-subtle p-4 text-xs text-muted-foreground">
+              <p className="py-8 text-xs text-muted-foreground">
                 Klicka på ett kort på handen nedan för att spela ut det hit.
                 Klicka på utspelade kort för att tappa/untappa.
               </p>
             )}
           </div>
 
-          <div className="border-t border-border-subtle pt-4">
-            <h2 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <div className="border-t border-border-subtle/70 pt-3">
+            <h2 className="mb-3 text-xs font-medium tabular-nums text-muted-foreground">
               Battlefield – Lands ({battlefieldLands.length})
             </h2>
             {battlefieldLands.length > 0 ? (
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {battlefieldLands.map((inst) => (
                   <PlaytestCardTile
                     key={inst.instanceId}
@@ -328,7 +311,7 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="py-2 text-xs text-muted-foreground">
                 Inga länder utspelade ännu.
               </p>
             )}
@@ -336,10 +319,10 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
         </div>
 
         {/* Sidopanel: Command Zone, Library, Graveyard, Exile */}
-        <aside className="space-y-4">
+        <aside className="space-y-3">
           {hasCommandZone && (
-            <div className="rounded-xl border border-accent/30 bg-surface p-3.5">
-              <h2 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
+            <div className="rounded-lg border border-accent/30 bg-surface p-3">
+              <h2 className="mb-2 flex items-center gap-1.5 text-xs font-semibold tabular-nums text-accent">
                 <Crown className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Command Zone ({game.commandZone.length})</span>
               </h2>
@@ -384,12 +367,10 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
           )}
 
           {/* Library & Scry 1 */}
-          <div className="space-y-2.5 rounded-xl border border-border-subtle bg-surface p-3.5">
+          <div className="space-y-2 rounded-lg border border-border-subtle bg-surface p-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
-                Library
-              </h2>
-              <span className="font-mono text-sm font-bold text-accent">
+              <h2 className="text-xs font-semibold text-foreground">Library</h2>
+              <span className="font-mono text-sm font-semibold tabular-nums text-accent">
                 {game.library.length}
               </span>
             </div>
@@ -398,7 +379,7 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
               type="button"
               disabled={game.library.length === 0}
               onClick={() => setGame((s) => setPeekingTop(s, !s.peekingTop))}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated px-2.5 py-1.5 text-xs font-medium text-foreground hover:border-accent/50 disabled:opacity-50"
+              className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface-elevated px-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 disabled:opacity-50"
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
@@ -407,8 +388,8 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
             </button>
 
             {game.peekingTop && topLibraryCard && (
-              <div className="space-y-2 rounded-lg border border-accent/40 bg-background p-2.5 text-xs">
-                <p className="font-semibold text-foreground">
+              <div className="space-y-2 rounded-md border border-accent/35 bg-background p-2.5 text-xs">
+                <p className="font-medium text-foreground">
                   Överst: {topLibraryCard.card.name}
                 </p>
                 <div className="flex gap-1.5">
@@ -432,7 +413,7 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
           </div>
 
           {/* Graveyard & Exile */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             {(
               [
                 ["graveyard", "Graveyard", game.graveyard.length],
@@ -443,12 +424,12 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
                 key={pile}
                 type="button"
                 onClick={() => setOpenPile(pile)}
-                className="flex flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface p-3 text-center transition-colors hover:border-accent/50"
+                className="flex flex-col items-center justify-center rounded-lg border border-border-subtle bg-surface p-2.5 text-center transition-colors hover:border-accent/50"
               >
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-[11px] font-medium text-muted-foreground">
                   {label}
                 </span>
-                <span className="mt-1 font-mono text-lg font-bold text-foreground">
+                <span className="mt-0.5 font-mono text-base font-semibold tabular-nums text-foreground">
                   {count}
                 </span>
               </button>
@@ -458,12 +439,12 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
       </div>
 
       {/* Hand */}
-      <div className="rounded-xl border border-border-subtle bg-surface p-4">
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-foreground">
+      <div className="border-t border-border-subtle pt-3">
+        <h2 className="mb-3 text-xs font-semibold tabular-nums text-foreground">
           Hand ({game.hand.length})
         </h2>
         {game.hand.length > 0 ? (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {game.hand.map((inst) => (
               <PlaytestCardTile
                 key={inst.instanceId}
@@ -504,7 +485,7 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
           <div className="space-y-4">
             <h2
               id="pile-modal-title"
-              className="text-lg font-bold text-foreground"
+              className="text-base font-semibold tabular-nums text-foreground"
             >
               {openPile === "graveyard" ? "Graveyard" : "Exile"} (
               {game[openPile].length})
@@ -515,16 +496,16 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
                 Inga kort i denna zon ännu.
               </p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-1.5">
                 {game[openPile].map((inst) => (
                   <li
                     key={inst.instanceId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border-subtle bg-background px-3 py-2 text-xs"
                   >
                     <button
                       type="button"
                       onClick={() => setInspectedCard(inst.card)}
-                      className="font-semibold text-foreground hover:text-accent"
+                      className="font-medium text-foreground hover:text-accent"
                     >
                       {inst.card.name}
                     </button>
