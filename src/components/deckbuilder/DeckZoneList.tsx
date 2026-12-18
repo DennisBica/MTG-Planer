@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { Crown } from "lucide-react";
+import { Crown, LayoutGrid, List } from "lucide-react";
 import { DeckCardRow } from "@/components/deckbuilder/DeckCardRow";
+import { DeckVisualStack } from "@/components/deckbuilder/DeckVisualStackView";
 import {
   countBoardCards,
   groupDeckCards,
@@ -17,11 +18,15 @@ import {
   type MtgCard,
 } from "@/types/mtg";
 
+export type DeckViewMode = "list" | "visual";
+
 interface DeckZoneListProps {
   deck: Deck;
   groupMode: DeckGroupMode;
+  viewMode: DeckViewMode;
   cardIssues?: Record<string, ValidationIssue[]>;
   onChangeGroupMode: (mode: DeckGroupMode) => void;
+  onChangeViewMode: (mode: DeckViewMode) => void;
   onPreviewCard: (card: MtgCard) => void;
   onInspectCard: (card: MtgCard) => void;
   onChangeQuantity: (
@@ -50,8 +55,10 @@ const GROUP_MODES: ReadonlyArray<{ value: DeckGroupMode; label: string }> = [
 export function DeckZoneList({
   deck,
   groupMode,
+  viewMode,
   cardIssues,
   onChangeGroupMode,
+  onChangeViewMode,
   onPreviewCard,
   onInspectCard,
   onChangeQuantity,
@@ -119,8 +126,24 @@ export function DeckZoneList({
     </ul>
   );
 
+  const renderVisual = (cards: DeckCard[], layout: "stack" | "row") => (
+    <DeckVisualStack
+      cards={cards}
+      deckFormat={deck.format}
+      availableCategories={availableCategories}
+      cardIssues={cardIssues}
+      layout={layout}
+      onPreviewCard={onPreviewCard}
+      onInspectCard={onInspectCard}
+      onChangeQuantity={onChangeQuantity}
+      onMoveBoard={onMoveBoard}
+      onSetCategory={onSetCategory}
+    />
+  );
+
   const showCommanderZone =
     deck.format === "commander" || commanderCards.length > 0;
+  const isVisual = viewMode === "visual";
 
   return (
     <div className="space-y-6">
@@ -136,7 +159,13 @@ export function DeckZoneList({
           </h2>
 
           {commanderCards.length > 0 ? (
-            <div className="max-w-md">{renderRows(commanderCards)}</div>
+            isVisual ? (
+              <div className="pt-1">
+                {renderVisual(commanderCards, "row")}
+              </div>
+            ) : (
+              <div className="max-w-md">{renderRows(commanderCards)}</div>
+            )
           ) : (
             <p className="py-1 text-xs text-muted-foreground">
               Ingen Commander vald ännu. Lägg till i Commander-zonen eller
@@ -146,33 +175,75 @@ export function DeckZoneList({
         </section>
       )}
 
-      {/* Mainboard i tät flerspaltig vy */}
+      {/* Mainboard: Listvy eller MTG Arena-stapelvy */}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2">
           <h2 className="text-xs font-semibold tabular-nums text-foreground">
             {BOARD_ZONE_LABELS.main} ({countBoardCards(deck.cards, "main")})
           </h2>
 
-          <div
-            className="inline-flex items-center gap-1 text-xs"
-            role="group"
-            aria-label="Gruppera Mainboard efter"
-          >
-            {GROUP_MODES.map((mode) => (
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Grupperingsväxlare */}
+            <div
+              className="inline-flex items-center gap-1 text-xs"
+              role="group"
+              aria-label="Gruppera Mainboard efter"
+            >
+              {GROUP_MODES.map((mode) => (
+                <button
+                  key={mode.value}
+                  type="button"
+                  onClick={() => onChangeGroupMode(mode.value)}
+                  aria-pressed={groupMode === mode.value}
+                  className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                    groupMode === mode.value
+                      ? "bg-surface-elevated text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+
+            <span
+              aria-hidden="true"
+              className="hidden h-4 w-px bg-border-subtle sm:inline-block"
+            />
+
+            {/* Vy-växlare: Listvy / Visuell vy */}
+            <div
+              className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface p-0.5 text-xs"
+              role="group"
+              aria-label="Visningsläge för decklista"
+            >
               <button
-                key={mode.value}
                 type="button"
-                onClick={() => onChangeGroupMode(mode.value)}
-                aria-pressed={groupMode === mode.value}
-                className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                  groupMode === mode.value
+                onClick={() => onChangeViewMode("list")}
+                aria-pressed={viewMode === "list"}
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition-colors ${
+                  viewMode === "list"
                     ? "bg-surface-elevated text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {mode.label}
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Listvy</span>
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => onChangeViewMode("visual")}
+                aria-pressed={viewMode === "visual"}
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition-colors ${
+                  viewMode === "visual"
+                    ? "bg-surface-elevated text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Visuell vy</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -181,6 +252,20 @@ export function DeckZoneList({
             Mainboard är tomt. Använd kortsöket ovan för att lägga till kort i
             ditt deck.
           </p>
+        ) : isVisual ? (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(156px,1fr))] items-start gap-4">
+            {mainGroups.map((group) => (
+              <div key={group.key}>
+                <h3 className="mb-2 flex items-baseline justify-between border-b border-border-subtle pb-1 text-xs font-semibold text-foreground">
+                  <span className="truncate">{group.label}</span>
+                  <span className="ml-2 font-mono text-[11px] tabular-nums text-muted-foreground">
+                    {group.totalCount}
+                  </span>
+                </h3>
+                {renderVisual(group.cards, "stack")}
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="columns-1 gap-6 md:columns-2 xl:columns-3">
             {mainGroups.map((group) => (
@@ -211,7 +296,11 @@ export function DeckZoneList({
               {BOARD_ZONE_LABELS[zone]} ({countBoardCards(deck.cards, zone)})
             </h2>
             {zoneCards.length > 0 ? (
-              renderRows(zoneCards)
+              isVisual ? (
+                <div className="pt-1">{renderVisual(zoneCards, "row")}</div>
+              ) : (
+                renderRows(zoneCards)
+              )
             ) : (
               <p className="py-1 text-xs text-muted-foreground">
                 Inga kort i {BOARD_ZONE_LABELS[zone]} ännu.
