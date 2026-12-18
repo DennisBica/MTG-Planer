@@ -35,23 +35,23 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
       onClick={onClose}
     >
       <div
-        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-border-subtle bg-surface p-5 shadow-2xl sm:p-6 ${maxWidthClass}`}
+        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-xl border border-border-subtle bg-surface p-5 shadow-xl ${maxWidthClass}`}
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="absolute right-4 top-4 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
+          className="absolute right-3.5 top-3.5 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
         >
-          <X className="h-5 w-5" aria-hidden="true" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
         {children}
       </div>
