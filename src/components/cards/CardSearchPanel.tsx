@@ -14,7 +14,6 @@ import {
   CardSearchFilters,
   type SearchFilterState,
 } from "@/components/cards/CardSearchFilters";
-import { ManaCost } from "@/components/cards/ManaCost";
 import type { NormalizedMtgSet } from "@/lib/scryfall/normalizer";
 import type { DeckFormat, MtgCard } from "@/types/mtg";
 
@@ -255,11 +254,11 @@ export function CardSearchPanel({
 
   const visible = hasActiveCriteria ? searchState : INITIAL_SEARCH_STATE;
   const gridClass = compact
-    ? "grid grid-cols-2 gap-3 sm:grid-cols-3"
-    : "grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5";
+    ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+    : "grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <CardSearchFilters
         filters={filters}
         sets={sets}
@@ -274,16 +273,16 @@ export function CardSearchPanel({
       {visible.error && (
         <div
           role="alert"
-          className="flex flex-col items-start justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200 sm:flex-row sm:items-center"
+          className="flex flex-col items-start justify-between gap-3 rounded-lg border border-red-500/40 bg-red-500/10 p-3.5 text-xs text-red-200 sm:flex-row sm:items-center"
         >
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
             <span>{visible.error}</span>
           </div>
           <button
             type="button"
             onClick={() => setRetryCount((c) => c + 1)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-red-400/40 bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-100 transition-colors hover:bg-red-500/30"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-red-400/40 bg-red-500/20 px-2.5 py-1 text-xs font-medium text-red-100 transition-colors hover:bg-red-500/30"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Försök igen</span>
@@ -292,19 +291,19 @@ export function CardSearchPanel({
       )}
 
       {!hasActiveCriteria && (
-        <div className="rounded-xl border border-dashed border-border-subtle bg-surface/60 p-8 text-center">
-          <p className="text-sm font-medium text-foreground">
+        <div className="py-10 text-center">
+          <p className="text-sm text-muted-foreground">
             Skriv ett kortnamn eller välj filter ovan för att söka bland alla
-            Magic: The Gathering-kort.
+            Magic-kort.
           </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
             <span className="text-xs text-muted-foreground">Snabbtest:</span>
             {QUICK_EXAMPLES.map((example) => (
               <button
                 key={example}
                 type="button"
                 onClick={() => updateFilters({ query: example })}
-                className="rounded-full border border-border-subtle bg-surface-elevated px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+                className="rounded-md border border-border-subtle bg-surface px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
               >
                 {example}
               </button>
@@ -315,10 +314,10 @@ export function CardSearchPanel({
 
       {visible.loading && (
         <div aria-label="Laddar sökresultat" className={gridClass}>
-          {Array.from({ length: compact ? 6 : 10 }).map((_, idx) => (
+          {Array.from({ length: compact ? 8 : 10 }).map((_, idx) => (
             <div
               key={idx}
-              className="aspect-[488/680] animate-pulse rounded-xl border border-border-subtle bg-surface-elevated"
+              className="aspect-[488/680] animate-pulse rounded-[4.75%/3.5%] bg-surface-elevated"
             />
           ))}
         </div>
@@ -328,19 +327,19 @@ export function CardSearchPanel({
         !visible.error &&
         visible.searched &&
         visible.cards.length === 0 && (
-          <div className="rounded-xl border border-border-subtle bg-surface p-8 text-center">
-            <p className="text-base font-semibold text-foreground">
+          <div className="py-10 text-center">
+            <p className="text-sm font-medium text-foreground">
               Inga kort matchade dina filter
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               Prova att ändra sökordet eller ta bort något filter.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Rensa filter</span>
             </button>
           </div>
@@ -348,10 +347,15 @@ export function CardSearchPanel({
 
       {!visible.loading && visible.cards.length > 0 && (
         <div className="space-y-4">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs tabular-nums text-muted-foreground">
             Visar{" "}
-            <strong className="text-foreground">{visible.cards.length}</strong>{" "}
-            av <strong className="text-foreground">{visible.totalCards}</strong>{" "}
+            <strong className="font-mono font-medium text-foreground">
+              {visible.cards.length}
+            </strong>{" "}
+            av{" "}
+            <strong className="font-mono font-medium text-foreground">
+              {visible.totalCards}
+            </strong>{" "}
             kort
           </p>
 
@@ -364,71 +368,55 @@ export function CardSearchPanel({
               );
 
               return (
-                <div
-                  key={card.scryfallId}
-                  className="group relative flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-lg"
-                >
+                <div key={card.scryfallId} className="group relative">
                   <button
                     type="button"
                     onClick={() => setSelectedCard(card)}
-                    className="flex flex-1 flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="relative block aspect-[488/680] w-full overflow-hidden rounded-[4.75%/3.5%] bg-surface-elevated text-left shadow-md transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <div className="relative aspect-[488/680] w-full bg-surface-elevated">
-                      {imageUrl ? (
+                    {imageUrl ? (
+                      <>
                         <Image
                           src={imageUrl}
                           alt={card.name}
                           fill
                           unoptimized
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
-                          className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                          className="object-cover"
                         />
-                      ) : (
-                        <div className="flex h-full flex-col items-center justify-center p-3 text-center">
-                          <span className="text-sm font-semibold text-foreground">
-                            {card.name}
-                          </span>
-                          <span className="mt-1 text-xs text-muted-foreground">
-                            {card.typeLine}
-                          </span>
-                        </div>
-                      )}
-
-                      {isDoubleFaced && (
-                        <span
-                          title="Dubbelsidigt kort"
-                          className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-amber-300 backdrop-blur-xs"
-                        >
-                          <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                          <span>DFC</span>
+                        <span className="sr-only">{card.name}</span>
+                      </>
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center p-3 text-center">
+                        <span className="text-xs font-semibold text-foreground">
+                          {card.name}
                         </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between gap-1.5 p-2.5">
-                      <p className="line-clamp-1 text-xs font-semibold text-foreground group-hover:text-accent">
-                        {card.name}
-                      </p>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-[11px] text-muted-foreground">
-                          {card.setCode.toUpperCase()}
+                        <span className="mt-1 text-[11px] text-muted-foreground">
+                          {card.typeLine}
                         </span>
-                        <ManaCost manaCost={card.manaCost} size="sm" />
                       </div>
-                    </div>
+                    )}
+
+                    {isDoubleFaced && (
+                      <span
+                        title="Dubbelsidigt kort"
+                        className="absolute right-2 top-2 inline-flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent backdrop-blur-xs"
+                      >
+                        <RefreshCw className="h-2.5 w-2.5" aria-hidden="true" />
+                        <span>DFC</span>
+                      </span>
+                    )}
                   </button>
 
                   {onAddCard && (
-                    <div className="border-t border-border-subtle p-2">
-                      <button
-                        type="button"
-                        onClick={() => onAddCard(card)}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{addButtonLabel}</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onAddCard(card)}
+                      className="absolute inset-x-2 bottom-2 inline-flex h-8 items-center justify-center gap-1 rounded-md bg-accent/95 px-2.5 text-xs font-semibold text-accent-foreground shadow-lg transition-opacity hover:bg-accent-hover focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{addButtonLabel}</span>
+                    </button>
                   )}
                 </div>
               );
@@ -441,11 +429,11 @@ export function CardSearchPanel({
                 type="button"
                 onClick={handleLoadMore}
                 disabled={visible.loadingMore}
-                className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-60"
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-border-subtle bg-surface px-4 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-60"
               >
                 {visible.loadingMore && (
                   <Loader2
-                    className="h-4 w-4 animate-spin"
+                    className="h-3.5 w-3.5 animate-spin"
                     aria-hidden="true"
                   />
                 )}

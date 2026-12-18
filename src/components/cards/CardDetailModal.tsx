@@ -47,7 +47,7 @@ const LEGALITY_META: Record<
   },
   not_legal: {
     label: "Ej legal",
-    className: "bg-slate-700/40 text-slate-400 border-slate-600/40",
+    className: "bg-surface-elevated text-muted-foreground border-border-subtle",
   },
 };
 
@@ -107,16 +107,16 @@ export function CardDetailModal({
       closeLabel="Stäng kortdetaljer"
       maxWidthClass="max-w-4xl"
     >
-      <div className="grid gap-6 md:grid-cols-[280px_1fr]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="relative aspect-[488/680] w-full max-w-[280px] overflow-hidden rounded-xl border border-border-subtle bg-surface-elevated">
+      <div className="grid gap-6 md:grid-cols-[270px_1fr]">
+        <div className="flex flex-col items-center gap-2.5">
+          <div className="relative aspect-[488/680] w-full max-w-[270px] overflow-hidden rounded-[4.75%/3.5%] bg-surface-elevated shadow-lg">
             {displayImage ? (
               <Image
                 src={displayImage}
                 alt={displayName}
                 fill
                 unoptimized
-                sizes="280px"
+                sizes="270px"
                 className="object-cover"
               />
             ) : (
@@ -130,9 +130,9 @@ export function CardDetailModal({
             <button
               type="button"
               onClick={handleFlip}
-              className="inline-flex w-full max-w-[280px] items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+              className="inline-flex h-9 w-full max-w-[270px] items-center justify-center gap-2 rounded-md border border-border-subtle bg-surface-elevated px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 Vänd kort ({(faceIndex % faces!.length) + 1}/{faces!.length})
               </span>
@@ -143,9 +143,9 @@ export function CardDetailModal({
             <button
               type="button"
               onClick={() => onAddCard(card)}
-              className="inline-flex w-full max-w-[280px] items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
+              className="inline-flex h-9 w-full max-w-[270px] items-center justify-center gap-1.5 rounded-md bg-accent px-3.5 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{addButtonLabel}</span>
             </button>
           )}
@@ -153,21 +153,21 @@ export function CardDetailModal({
 
         <div className="flex flex-col gap-4 pr-6">
           <div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h2
                 id="card-detail-title"
-                className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
+                className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
               >
                 {displayName}
               </h2>
               <ManaCost manaCost={displayManaCost} size="md" />
             </div>
-            <p className="mt-1 text-sm font-medium text-muted-foreground">
+            <p className="mt-1 text-xs font-medium text-muted-foreground">
               {displayTypeLine}
             </p>
           </div>
 
-          <div className="rounded-xl border border-border-subtle bg-background/70 p-4">
+          <div className="rounded-lg border border-border-subtle bg-background/60 p-3.5">
             {displayOracleText ? (
               <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">
                 {displayOracleText}
@@ -180,38 +180,39 @@ export function CardDetailModal({
 
             {activeFace?.power !== undefined &&
               activeFace?.toughness !== undefined && (
-                <p className="mt-3 text-right font-mono text-sm font-bold text-foreground">
+                <p className="mt-3 text-right font-mono text-sm font-semibold tabular-nums text-foreground">
                   {activeFace.power}/{activeFace.toughness}
                 </p>
               )}
 
             {activeFace?.loyalty !== undefined && (
-              <p className="mt-3 text-right font-mono text-sm font-bold text-foreground">
+              <p className="mt-3 text-right font-mono text-sm font-semibold tabular-nums text-foreground">
                 Loyalty: {activeFace.loyalty}
               </p>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground">
             <span>
-              <strong className="text-foreground">Set:</strong> {card.setName} (
-              {card.setCode.toUpperCase()} #{card.collectorNumber})
+              <strong className="font-medium text-foreground">Set:</strong>{" "}
+              {card.setName} ({card.setCode.toUpperCase()} #{card.collectorNumber}
+              )
             </span>
             <span>
-              <strong className="text-foreground">Rarity:</strong>{" "}
+              <strong className="font-medium text-foreground">Rarity:</strong>{" "}
               {RARITY_LABELS[card.rarity] ?? card.rarity}
             </span>
             <span>
-              <strong className="text-foreground">Mana Value:</strong>{" "}
-              {card.cmc}
+              <strong className="font-medium text-foreground">Mana Value:</strong>{" "}
+              <span className="font-mono">{card.cmc}</span>
             </span>
           </div>
 
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="mb-2 text-xs font-medium text-muted-foreground">
               Format-legalitet
             </h3>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {DISPLAY_FORMATS.map((fmt) => {
                 const status: LegalityStatus =
                   card.legalities[fmt] ?? "not_legal";
@@ -220,13 +221,13 @@ export function CardDetailModal({
                 return (
                   <div
                     key={fmt}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-background/50 px-2.5 py-1.5 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-md border border-border-subtle bg-background/50 px-2.5 py-1.5 text-xs"
                   >
                     <span className="truncate font-medium text-foreground">
                       {DECK_FORMAT_LABELS[fmt].replace(" / EDH", "")}
                     </span>
                     <span
-                      className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${meta.className}`}
+                      className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-medium ${meta.className}`}
                     >
                       {meta.label}
                     </span>

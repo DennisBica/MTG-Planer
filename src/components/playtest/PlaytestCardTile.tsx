@@ -49,17 +49,21 @@ export function PlaytestCardTile({
         : `Spela ut ${displayName}`;
 
   return (
-    <div className="flex w-28 flex-col gap-1.5 sm:w-32">
+    <div
+      className={`group relative w-28 shrink-0 transition-[margin] duration-150 sm:w-32 ${
+        tapped ? "mx-6 sm:mx-7" : ""
+      }`}
+    >
       <button
         type="button"
         onClick={onPrimaryClick}
         title={primaryTitle}
-        className={`group relative aspect-[488/680] w-full overflow-hidden rounded-lg border bg-surface-elevated text-left transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`relative block aspect-[488/680] w-full overflow-hidden rounded-[4.75%/3.5%] bg-surface-elevated text-left shadow-md transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           tapped
-            ? "rotate-12 scale-95 border-amber-400/70 opacity-80"
+            ? "rotate-90 brightness-90"
             : bottomingMode
-              ? "border-amber-400 ring-2 ring-amber-400/40 hover:-translate-y-1"
-              : "border-border-subtle hover:-translate-y-0.5 hover:border-accent/60"
+              ? "ring-2 ring-accent hover:-translate-y-1"
+              : "hover:-translate-y-0.5 hover:shadow-xl"
         }`}
       >
         {imageUrl ? (
@@ -82,69 +86,69 @@ export function PlaytestCardTile({
           </div>
         )}
 
-        {tapped && (
-          <span className="absolute inset-x-1 bottom-1 rounded bg-black/80 py-0.5 text-center font-mono text-[9px] font-bold uppercase tracking-wider text-amber-300">
-            Tapped
-          </span>
-        )}
-
         {bottomingMode && (
-          <span className="absolute inset-x-1 bottom-1 rounded bg-amber-500 py-0.5 text-center text-[10px] font-bold text-stone-950">
+          <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-accent px-1.5 py-0.5 text-center text-[10px] font-semibold text-accent-foreground shadow">
             Lägg i botten
           </span>
         )}
       </button>
 
-      {/* Snabbåtgärder */}
-      <div className="flex flex-wrap items-center justify-between gap-1 text-[10px]">
-        <select
-          value=""
-          aria-label={`Flytta ${displayName}`}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (!val) return;
-            if (val === "library-top") onMove("library", "top");
-            else if (val === "library-bottom") onMove("library", "bottom");
-            else onMove(val as PlaytestZone);
-          }}
-          className="min-w-0 flex-1 rounded border border-border-subtle bg-background px-1 py-0.5 text-[10px] text-muted-foreground focus:border-accent focus:text-foreground focus:outline-none"
+      {/* Diskret hover/fokus-overlay för zonbyte, DFC-vändning och kortdetaljer */}
+      {!bottomingMode && (
+        <div
+          className={`absolute inset-x-1 z-10 flex items-center gap-1 rounded-md border border-border-subtle/80 bg-background/90 p-1 backdrop-blur-xs transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 ${
+            tapped ? "bottom-5" : "bottom-1.5"
+          }`}
         >
-          <option value="">Flytta...</option>
-          {zone !== "battlefield" && (
-            <option value="battlefield">Battlefield</option>
-          )}
-          {zone !== "hand" && <option value="hand">Hand</option>}
-          {zone !== "graveyard" && <option value="graveyard">Graveyard</option>}
-          {zone !== "exile" && <option value="exile">Exile</option>}
-          {hasCommandZone && zone !== "commandZone" && (
-            <option value="commandZone">Command Zone</option>
-          )}
-          <option value="library-top">Överst i Library</option>
-          <option value="library-bottom">Botten av Library</option>
-        </select>
+          <select
+            value=""
+            aria-label={`Flytta ${displayName}`}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (!val) return;
+              if (val === "library-top") onMove("library", "top");
+              else if (val === "library-bottom") onMove("library", "bottom");
+              else onMove(val as PlaytestZone);
+            }}
+            className="min-w-0 flex-1 rounded bg-surface px-1 py-0.5 text-[10px] text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+          >
+            <option value="">Flytta...</option>
+            {zone !== "battlefield" && (
+              <option value="battlefield">Battlefield</option>
+            )}
+            {zone !== "hand" && <option value="hand">Hand</option>}
+            {zone !== "graveyard" && <option value="graveyard">Graveyard</option>}
+            {zone !== "exile" && <option value="exile">Exile</option>}
+            {hasCommandZone && zone !== "commandZone" && (
+              <option value="commandZone">Command Zone</option>
+            )}
+            <option value="library-top">Överst i Library</option>
+            <option value="library-bottom">Botten av Library</option>
+          </select>
 
-        {isDoubleFaced && (
+          {isDoubleFaced && (
+            <button
+              type="button"
+              onClick={onFlip}
+              title="Vänd kort"
+              aria-label={`Vänd ${displayName}`}
+              className="rounded p-1 text-accent transition-colors hover:bg-surface-elevated"
+            >
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={onFlip}
-            title="Vänd kort"
-            aria-label={`Vänd ${displayName}`}
-            className="rounded border border-border-subtle bg-surface p-1 text-amber-300 hover:border-accent"
+            onClick={() => onInspect(card)}
+            title="Visa kortdetaljer"
+            aria-label={`Detaljer för ${displayName}`}
+            className="rounded p-1 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
           >
-            <RefreshCw className="h-3 w-3" aria-hidden="true" />
+            <Eye className="h-3 w-3" aria-hidden="true" />
           </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => onInspect(card)}
-          title="Visa kortdetaljer"
-          aria-label={`Detaljer för ${displayName}`}
-          className="rounded border border-border-subtle bg-surface p-1 text-muted-foreground hover:border-accent hover:text-foreground"
-        >
-          <Eye className="h-3 w-3" aria-hidden="true" />
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
