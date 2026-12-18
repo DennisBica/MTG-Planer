@@ -25,37 +25,36 @@ export function DeleteDeckModal({
     >
       {deck && (
         <>
-          <div className="flex items-start gap-3 pr-6">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400 ring-1 ring-red-500/30">
-              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h2
-                id="delete-deck-modal-title"
-                className="text-lg font-bold text-foreground"
-              >
-                Ta bort deck?
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                Är du säker på att du vill ta bort{" "}
-                <strong className="text-foreground">{deck.name}</strong>? Denna
-                åtgärd går inte att ångra.
-              </p>
-            </div>
+          <div className="space-y-2 pr-6">
+            <h2
+              id="delete-deck-modal-title"
+              className="flex items-center gap-2 text-base font-semibold text-foreground"
+            >
+              <AlertTriangle
+                className="h-4 w-4 shrink-0 text-red-400"
+                aria-hidden="true"
+              />
+              <span>Ta bort deck?</span>
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Är du säker på att du vill ta bort{" "}
+              <strong className="text-foreground">{deck.name}</strong>? Denna
+              åtgärd går inte att ångra.
+            </p>
           </div>
 
-          <div className="mt-6 flex items-center justify-end gap-2.5">
+          <div className="mt-5 flex items-center justify-end gap-2 border-t border-border-subtle pt-4">
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-lg border border-border-subtle bg-surface-elevated px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-foreground/30"
+              className="rounded-md border border-border-subtle bg-surface-elevated px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-foreground/30"
             >
               Avbryt
             </button>
             <button
               type="button"
               onClick={() => onConfirm(deck.id)}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-500"
+              className="rounded-md bg-red-600 px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-red-500"
             >
               Ta bort deck
             </button>
