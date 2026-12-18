@@ -1,6 +1,5 @@
 "use client";
 
-import { BarChart3 } from "lucide-react";
 import { ManaSymbol } from "@/components/cards/ManaCost";
 import {
   MANA_FILTER_OPTIONS,
@@ -18,17 +17,14 @@ const PIP_BAR_COLORS: Record<ManaColorOrColorless, string> = {
   B: "bg-zinc-400",
   R: "bg-red-500",
   G: "bg-emerald-500",
-  C: "bg-slate-400",
+  C: "bg-zinc-500",
 };
 
 export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
   if (stats.totalCards === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border-subtle bg-surface p-8 text-center">
-        <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent">
-          <BarChart3 className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <p className="text-sm font-semibold text-foreground">
+      <div className="py-10 text-center">
+        <p className="text-sm font-medium text-foreground">
           Ingen statistik att visa ännu
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -49,61 +45,52 @@ export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
   );
 
   return (
-    <div className="space-y-5">
-      {/* Sammanfattningskort */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs text-muted-foreground">Spells / Lands</p>
-          <p className="mt-1 text-lg font-bold text-foreground">
+    <div className="space-y-7">
+      {/* Sammanhållen nyckeltalsrad */}
+      <dl className="flex flex-wrap items-baseline gap-x-8 gap-y-3 border-b border-border-subtle pb-4">
+        <div>
+          <dt className="text-xs text-muted-foreground">Spells / Lands</dt>
+          <dd className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-foreground">
             {stats.nonLandCount} / {stats.landCount}
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            Totalt {stats.totalCards} aktiva kort
-          </p>
+            <span className="ml-1.5 font-sans text-xs font-normal text-muted-foreground">
+              ({stats.totalCards} aktiva)
+            </span>
+          </dd>
         </div>
 
-        <div className="rounded-xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs text-muted-foreground">
+        <div>
+          <dt className="text-xs text-muted-foreground">
             Snitt-CMC (exkl. länder)
-          </p>
-          <p className="mt-1 font-mono text-lg font-bold text-accent">
+          </dt>
+          <dd className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-accent">
             {stats.averageCmcWithoutLands.toFixed(2)}
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            Endast non-land kort
-          </p>
+          </dd>
         </div>
 
-        <div className="rounded-xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs text-muted-foreground">
+        <div>
+          <dt className="text-xs text-muted-foreground">
             Snitt-CMC (inkl. länder)
-          </p>
-          <p className="mt-1 font-mono text-lg font-bold text-foreground">
+          </dt>
+          <dd className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-foreground">
             {stats.averageCmcWithLands.toFixed(2)}
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            Commander + Mainboard
-          </p>
+          </dd>
         </div>
 
-        <div className="rounded-xl border border-border-subtle bg-surface p-4">
-          <p className="text-xs text-muted-foreground">Mana-symboler (pips)</p>
-          <p className="mt-1 font-mono text-lg font-bold text-foreground">
+        <div>
+          <dt className="text-xs text-muted-foreground">Mana-symboler (pips)</dt>
+          <dd className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-foreground">
             {stats.totalPips}
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            Färgade & färglösa pips
-          </p>
+          </dd>
         </div>
-      </div>
+      </dl>
 
       {/* Mana Curve */}
-      <section className="rounded-xl border border-border-subtle bg-surface p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+      <section>
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="text-xs font-semibold text-foreground">
             Mana Curve (exkl. länder)
           </h2>
-          <span className="text-xs text-muted-foreground">
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
             {stats.nonLandCount} spells
           </span>
         </div>
@@ -114,22 +101,23 @@ export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
           aria-label="Stapeldiagram över deckets mana curve"
         >
           {stats.manaCurve.map(({ bucket, count }) => {
-            const heightPct = count > 0 ? Math.max(8, (count / maxCurveCount) * 100) : 0;
+            const heightPct =
+              count > 0 ? Math.max(6, (count / maxCurveCount) * 100) : 0;
             return (
               <div
                 key={bucket}
                 className="flex h-full flex-col items-center justify-end gap-1.5"
               >
-                <span className="font-mono text-xs font-semibold text-foreground">
+                <span className="font-mono text-xs tabular-nums text-foreground">
                   {count}
                 </span>
-                <div className="flex h-28 w-full items-end rounded-md bg-background/70 p-0.5">
+                <div className="flex h-28 w-full items-end border-b border-border-subtle">
                   <div
                     style={{ height: `${heightPct}%` }}
-                    className="w-full rounded-sm bg-accent transition-all"
+                    className="w-full rounded-t-sm bg-accent/85 transition-all"
                   />
                 </div>
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
                   {bucket}
                 </span>
               </div>
@@ -139,13 +127,13 @@ export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
       </section>
 
       {/* Färgfördelning & Korttyper */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="rounded-xl border border-border-subtle bg-surface p-5">
-          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-foreground">
+      <div className="grid grid-cols-1 gap-8 border-t border-border-subtle pt-5 lg:grid-cols-2">
+        <section>
+          <h2 className="mb-3 text-xs font-semibold text-foreground">
             Färgfördelning (Mana-pips)
           </h2>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {MANA_FILTER_OPTIONS.map(({ value, label }) => {
               const count = stats.colorPips[value];
               const pct =
@@ -156,16 +144,18 @@ export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
               return (
                 <div key={value} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-2 font-medium text-foreground">
+                    <span className="inline-flex items-center gap-2 text-foreground">
                       <ManaSymbol symbol={value} size="sm" decorative />
                       <span>{label}</span>
                     </span>
-                    <span className="font-mono text-muted-foreground">
-                      <strong className="text-foreground">{count}</strong> (
-                      {pct}%)
+                    <span className="font-mono tabular-nums text-muted-foreground">
+                      <strong className="font-medium text-foreground">
+                        {count}
+                      </strong>{" "}
+                      ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-background">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-elevated">
                     <div
                       style={{ width: `${pct}%` }}
                       className={`h-full rounded-full transition-all ${PIP_BAR_COLORS[value]}`}
@@ -177,27 +167,30 @@ export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
           </div>
         </section>
 
-        <section className="rounded-xl border border-border-subtle bg-surface p-5">
-          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-foreground">
+        <section>
+          <h2 className="mb-3 text-xs font-semibold text-foreground">
             Korttypsfördelning
           </h2>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {stats.typeCounts.map(({ type, count, percentage }) => {
-              const widthPct = count > 0 ? Math.max(4, (count / maxTypeCount) * 100) : 0;
+              const widthPct =
+                count > 0 ? Math.max(4, (count / maxTypeCount) * 100) : 0;
               return (
                 <div key={type} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-foreground">{type}</span>
-                    <span className="font-mono text-muted-foreground">
-                      <strong className="text-foreground">{count}</strong> (
-                      {percentage}%)
+                    <span className="text-foreground">{type}</span>
+                    <span className="font-mono tabular-nums text-muted-foreground">
+                      <strong className="font-medium text-foreground">
+                        {count}
+                      </strong>{" "}
+                      ({percentage}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-background">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-elevated">
                     <div
                       style={{ width: `${widthPct}%` }}
-                      className="h-full rounded-full bg-indigo-400/80 transition-all"
+                      className="h-full rounded-full bg-accent/70 transition-all"
                     />
                   </div>
                 </div>

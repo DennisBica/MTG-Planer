@@ -93,7 +93,7 @@ export function DeckZoneList({
   );
 
   const renderRows = (cards: DeckCard[]) => (
-    <ul className="space-y-1">
+    <ul className="space-y-0.5">
       {cards.map((entry) => (
         <DeckCardRow
           key={`${entry.board}-${entry.scryfallId}`}
@@ -123,40 +123,38 @@ export function DeckZoneList({
     deck.format === "commander" || commanderCards.length > 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Commander-zon */}
       {showCommanderZone && (
-        <section className="rounded-xl border border-accent/30 bg-surface p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent">
-              <Crown className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {BOARD_ZONE_LABELS.commander} (
-                {countBoardCards(deck.cards, "commander")})
-              </span>
-            </h2>
-          </div>
+        <section>
+          <h2 className="mb-1.5 flex items-center gap-1.5 border-b border-accent/30 pb-1 text-xs font-semibold text-accent">
+            <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">
+              {BOARD_ZONE_LABELS.commander} (
+              {countBoardCards(deck.cards, "commander")})
+            </span>
+          </h2>
 
           {commanderCards.length > 0 ? (
-            renderRows(commanderCards)
+            <div className="max-w-md">{renderRows(commanderCards)}</div>
           ) : (
-            <p className="text-xs text-muted-foreground">
-              Ingen Commander vald ännu. Lägg till ett kort i Commander-zonen
-              eller klicka på kronan bredvid ett kort i din lista.
+            <p className="py-1 text-xs text-muted-foreground">
+              Ingen Commander vald ännu. Lägg till i Commander-zonen eller
+              klicka på kronan vid ett kort.
             </p>
           )}
         </section>
       )}
 
-      {/* Mainboard med gruppering */}
-      <section className="rounded-xl border border-border-subtle bg-surface p-4">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+      {/* Mainboard i tät flerspaltig vy */}
+      <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2">
+          <h2 className="text-xs font-semibold tabular-nums text-foreground">
             {BOARD_ZONE_LABELS.main} ({countBoardCards(deck.cards, "main")})
           </h2>
 
           <div
-            className="inline-flex rounded-lg border border-border-subtle bg-background p-0.5 text-xs"
+            className="inline-flex items-center gap-1 text-xs"
             role="group"
             aria-label="Gruppera Mainboard efter"
           >
@@ -166,9 +164,9 @@ export function DeckZoneList({
                 type="button"
                 onClick={() => onChangeGroupMode(mode.value)}
                 aria-pressed={groupMode === mode.value}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
                   groupMode === mode.value
-                    ? "bg-accent text-accent-foreground"
+                    ? "bg-surface-elevated text-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -179,17 +177,17 @@ export function DeckZoneList({
         </div>
 
         {mainGroups.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border-subtle p-6 text-center text-sm text-muted-foreground">
+          <p className="py-6 text-sm text-muted-foreground">
             Mainboard är tomt. Använd kortsöket ovan för att lägga till kort i
             ditt deck.
           </p>
         ) : (
-          <div className="space-y-4">
+          <div className="columns-1 gap-6 md:columns-2 xl:columns-3">
             {mainGroups.map((group) => (
-              <div key={group.key} className="space-y-1.5">
-                <h3 className="flex items-center justify-between border-b border-border-subtle pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <div key={group.key} className="mb-5 break-inside-avoid">
+                <h3 className="mb-1 flex items-baseline justify-between border-b border-border-subtle pb-1 text-xs font-semibold text-foreground">
                   <span>{group.label}</span>
-                  <span className="font-mono text-foreground">
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                     {group.totalCount}
                   </span>
                 </h3>
@@ -201,24 +199,21 @@ export function DeckZoneList({
       </section>
 
       {/* Sideboard & Maybeboard */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 border-t border-border-subtle pt-5 md:grid-cols-2">
         {(
           [
             ["side", sideCards],
             ["maybe", maybeCards],
           ] as const
         ).map(([zone, zoneCards]) => (
-          <section
-            key={zone}
-            className="rounded-xl border border-border-subtle bg-surface p-4"
-          >
-            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-foreground">
+          <section key={zone}>
+            <h2 className="mb-1.5 border-b border-border-subtle pb-1 text-xs font-semibold tabular-nums text-foreground">
               {BOARD_ZONE_LABELS[zone]} ({countBoardCards(deck.cards, zone)})
             </h2>
             {zoneCards.length > 0 ? (
               renderRows(zoneCards)
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="py-1 text-xs text-muted-foreground">
                 Inga kort i {BOARD_ZONE_LABELS[zone]} ännu.
               </p>
             )}
