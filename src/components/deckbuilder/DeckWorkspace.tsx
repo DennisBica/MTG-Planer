@@ -6,13 +6,11 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpDown,
-  BarChart3,
   ChevronDown,
   ChevronUp,
   Eye,
-  Layers,
   Play,
-  Search,
+  Plus,
 } from "lucide-react";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
 import { CardSearchPanel } from "@/components/cards/CardSearchPanel";
@@ -53,7 +51,7 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
   const { updateDeck } = useDecks();
 
   const [activeTab, setActiveTab] = useState<"list" | "stats">("list");
-  const [showSearch, setShowSearch] = useState(true);
+  const [searchOverride, setSearchOverride] = useState<boolean | null>(null);
   const [showImportExport, setShowImportExport] = useState(false);
   const [targetBoard, setTargetBoard] = useState<BoardZone>("main");
   const [groupMode, setGroupMode] = useState<DeckGroupMode>("type");
@@ -75,19 +73,19 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
 
   if (!deck || !validation || !stats) {
     return (
-      <section className="mx-auto max-w-xl rounded-2xl border border-border-subtle bg-surface p-8 text-center">
-        <h1 className="text-xl font-bold text-foreground">
+      <section className="mx-auto max-w-md py-12 text-center">
+        <h1 className="text-xl font-semibold text-foreground">
           Decket hittades inte
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           Det kan ha tagits bort eller sparats i en annan webbläsare.
         </p>
-        <div className="mt-6 flex justify-center">
+        <div className="mt-5 flex justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
+            className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Tillbaka till Mina Decks</span>
           </Link>
         </div>
@@ -95,6 +93,7 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
     );
   }
 
+  const showSearch = searchOverride ?? deck.cards.length === 0;
   const commanderCount = countBoardCards(deck.cards, "commander");
   const mainCount = countBoardCards(deck.cards, "main");
   const sideCount = countBoardCards(deck.cards, "side");
@@ -157,112 +156,121 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
   };
 
   return (
-    <section className="space-y-6">
-      {/* Header med decknamn, formatval & räknare */}
-      <div className="rounded-xl border border-border-subtle bg-surface p-5">
+    <section className="space-y-4">
+      {/* Kompakt, sammanhållet verktygshuvud */}
+      <header className="space-y-2.5 border-b border-border-subtle pb-3.5">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-accent"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Tillbaka till Mina Decks</span>
         </Link>
 
-        <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 space-y-1">
+            <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {deck.name}
             </h1>
             {deck.description && (
-              <p className="max-w-2xl text-sm text-muted-foreground">
+              <p className="max-w-2xl text-xs text-muted-foreground">
                 {deck.description}
               </p>
             )}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
+              {(deck.format === "commander" || commanderCount > 0) && (
+                <>
+                  <span>
+                    Commander{" "}
+                    <strong className="font-mono font-semibold text-accent">
+                      {commanderCount}
+                    </strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              <span>
+                Mainboard{" "}
+                <strong className="font-mono font-semibold text-foreground">
+                  {mainCount}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Sideboard{" "}
+                <strong className="font-mono font-semibold text-foreground">
+                  {sideCount}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Maybeboard{" "}
+                <strong className="font-mono font-semibold text-foreground">
+                  {maybeCount}
+                </strong>
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-semibold uppercase tracking-wider">
-                Format:
-              </span>
-              <select
-                value={deck.format}
-                onChange={(e) =>
-                  updateDeck(deck.id, { format: e.target.value as DeckFormat })
-                }
-                aria-label="Deckformat"
-                className="rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-sm font-medium text-foreground focus:border-accent focus:outline-none"
-              >
-                {DECK_FORMATS.map((fmt) => (
-                  <option key={fmt} value={fmt}>
-                    {DECK_FORMAT_LABELS[fmt]}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={deck.format}
+              onChange={(e) =>
+                updateDeck(deck.id, { format: e.target.value as DeckFormat })
+              }
+              aria-label="Deckformat"
+              className="h-8 rounded-md border border-border-subtle bg-surface px-2.5 text-xs font-medium text-foreground focus:border-accent focus:outline-none"
+            >
+              {DECK_FORMATS.map((fmt) => (
+                <option key={fmt} value={fmt}>
+                  {DECK_FORMAT_LABELS[fmt]}
+                </option>
+              ))}
+            </select>
 
             <Link
               href={`/decks/${deck.id}/playtest`}
-              className="inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-3.5 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent/20"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
             >
-              <Play className="h-4 w-4" aria-hidden="true" />
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Playtest / Goldfish</span>
             </Link>
 
             <button
               type="button"
               onClick={() => setShowImportExport(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-elevated px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-surface px-2.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
             >
-              <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Importera / Exportera</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setShowSearch((prev) => !prev)}
+              onClick={() => setSearchOverride(!showSearch)}
               aria-expanded={showSearch}
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-accent px-3 text-xs font-semibold text-accent-foreground transition-colors hover:bg-accent-hover"
             >
-              <Search className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{showSearch ? "Dölj kortsök" : "Lägg till kort"}</span>
               {showSearch ? (
-                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               )}
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Sammanfattningsräknare per zon */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3 text-xs">
-          {(deck.format === "commander" || commanderCount > 0) && (
-            <span className="rounded-md border border-accent/30 bg-accent/10 px-2.5 py-1 font-medium text-accent">
-              Commander: <strong>{commanderCount}</strong>
-            </span>
-          )}
-          <span className="rounded-md border border-border-subtle bg-background px-2.5 py-1 text-muted-foreground">
-            Mainboard: <strong className="text-foreground">{mainCount}</strong>
-          </span>
-          <span className="rounded-md border border-border-subtle bg-background px-2.5 py-1 text-muted-foreground">
-            Sideboard: <strong className="text-foreground">{sideCount}</strong>
-          </span>
-          <span className="rounded-md border border-border-subtle bg-background px-2.5 py-1 text-muted-foreground">
-            Maybeboard:{" "}
-            <strong className="text-foreground">{maybeCount}</strong>
-          </span>
-        </div>
-      </div>
-
-      {/* Format- och legalitetsstatus */}
+      {/* Slimmad inline legalitetsrad */}
       <DeckLegalityPanel validation={validation} legalFormats={legalFormats} />
 
-      {/* Inbäddat kortsök med val av målzon */}
+      {/* Inbäddat kortsök utan dubbelram */}
       {showSearch && (
-        <div className="space-y-3 rounded-xl border border-border-subtle bg-surface/60 p-4">
+        <div className="space-y-3 border-b border-border-subtle pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+            <h2 className="text-xs font-semibold text-foreground">
               Sök & lägg till kort
             </h2>
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -271,7 +279,7 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
                 value={targetBoard}
                 onChange={(e) => setTargetBoard(e.target.value as BoardZone)}
                 aria-label="Målzon för nya kort"
-                className="rounded-lg border border-border-subtle bg-background px-2.5 py-1 text-xs font-medium text-foreground focus:border-accent focus:outline-none"
+                className="h-7 rounded-md border border-border-subtle bg-surface px-2 text-xs font-medium text-foreground focus:border-accent focus:outline-none"
               >
                 {BOARD_ZONES.map((zone) => (
                   <option key={zone} value={zone}>
@@ -295,101 +303,97 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
       <div
         role="tablist"
         aria-label="Deckvyer"
-        className="inline-flex rounded-lg border border-border-subtle bg-surface p-1 text-xs"
+        className="flex items-center gap-5 border-b border-border-subtle"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "list"}
-          onClick={() => setActiveTab("list")}
-          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-semibold transition-colors ${
-            activeTab === "list"
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Decklista</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "stats"}
-          onClick={() => setActiveTab("stats")}
-          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 font-semibold transition-colors ${
-            activeTab === "stats"
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Statistik</span>
-        </button>
+        {(
+          [
+            ["list", "Decklista"],
+            ["stats", "Statistik"],
+          ] as const
+        ).map(([key, label]) => {
+          const isActive = activeTab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(key)}
+              className={`-mb-px border-b-2 pb-2 text-xs font-semibold transition-colors ${
+                isActive
+                  ? "border-accent text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {activeTab === "stats" ? (
         <DeckStatsPanel stats={stats} />
       ) : (
-        /* Tvåkolumns arbetsyta på desktop: Decklista + Kortförhandsvisning */
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px] lg:items-start">
-        <DeckZoneList
-          deck={deck}
-          groupMode={groupMode}
-          cardIssues={validation.cardIssues}
-          onChangeGroupMode={setGroupMode}
-          onPreviewCard={setHoveredCard}
-          onInspectCard={setInspectedCard}
-          onChangeQuantity={handleChangeQuantity}
-          onMoveBoard={handleMoveBoard}
-          onSetCategory={handleSetCategory}
-        />
+        /* Arbetsyta på desktop: Flerspaltig decklista + ren kortförhandsvisning */
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-start">
+          <DeckZoneList
+            deck={deck}
+            groupMode={groupMode}
+            cardIssues={validation.cardIssues}
+            onChangeGroupMode={setGroupMode}
+            onPreviewCard={setHoveredCard}
+            onInspectCard={setInspectedCard}
+            onChangeQuantity={handleChangeQuantity}
+            onMoveBoard={handleMoveBoard}
+            onSetCategory={handleSetCategory}
+          />
 
-        {/* Sticky kortförhandsvisning (desktop) */}
-        <aside className="hidden rounded-xl border border-border-subtle bg-surface p-4 lg:sticky lg:top-20 lg:block">
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Kortförhandsvisning
-          </h2>
-          {previewCard ? (
-            <div className="space-y-3">
-              <div className="relative aspect-[488/680] w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-elevated">
-                {previewImage ? (
-                  <Image
-                    src={previewImage}
-                    alt={previewCard.name}
-                    fill
-                    unoptimized
-                    sizes="260px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center p-4 text-center text-xs text-muted-foreground">
+          {/* Sticky kortförhandsvisning (desktop) */}
+          <aside className="hidden lg:sticky lg:top-16 lg:block">
+            <h2 className="mb-2 text-xs font-medium text-muted-foreground">
+              Kortförhandsvisning
+            </h2>
+            {previewCard ? (
+              <div className="space-y-2.5">
+                <div className="relative aspect-[488/680] w-full overflow-hidden rounded-[4.75%/3.5%] bg-surface-elevated shadow-lg">
+                  {previewImage ? (
+                    <Image
+                      src={previewImage}
+                      alt={previewCard.name}
+                      fill
+                      unoptimized
+                      sizes="248px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center p-4 text-center text-xs text-muted-foreground">
+                      {previewCard.name}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-foreground">
                     {previewCard.name}
-                  </div>
-                )}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {previewCard.typeLine}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectedCard(previewCard)}
+                  className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+                >
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Visa kortdetaljer</span>
+                </button>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {previewCard.name}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {previewCard.typeLine}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setInspectedCard(previewCard)}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-surface-elevated px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
-              >
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Visa kortdetaljer</span>
-              </button>
-            </div>
-          ) : (
-            <p className="rounded-lg border border-dashed border-border-subtle p-6 text-center text-xs text-muted-foreground">
-              Hovra över ett kort i din lista för att förhandsvisa det här.
-            </p>
-          )}
-        </aside>
+            ) : (
+              <p className="py-4 text-xs text-muted-foreground">
+                Hovra över ett kort i listan för att förhandsvisa det här.
+              </p>
+            )}
+          </aside>
         </div>
       )}
 

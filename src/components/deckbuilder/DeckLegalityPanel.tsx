@@ -19,7 +19,7 @@ export function DeckLegalityPanel({
   validation,
   legalFormats,
 }: DeckLegalityPanelProps) {
-  const [expanded, setExpanded] = useState(!validation.isLegal);
+  const [expanded, setExpanded] = useState(false);
 
   const formatLabel = DECK_FORMAT_LABELS[validation.format];
   const otherLegalFormats = legalFormats.filter(
@@ -27,50 +27,43 @@ export function DeckLegalityPanel({
   );
 
   return (
-    <div
-      className={`rounded-xl border p-4 ${
-        validation.isLegal
-          ? "border-emerald-500/30 bg-emerald-500/5"
-          : "border-red-500/30 bg-red-500/5"
-      }`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+    <div className="border-b border-border-subtle pb-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {validation.isLegal ? (
             <CheckCircle2
-              className="h-5 w-5 shrink-0 text-emerald-400"
+              className="h-3.5 w-3.5 shrink-0 text-emerald-400"
               aria-hidden="true"
             />
           ) : (
             <AlertCircle
-              className="h-5 w-5 shrink-0 text-red-400"
+              className="h-3.5 w-3.5 shrink-0 text-red-400"
               aria-hidden="true"
             />
           )}
 
-          <div>
-            <p
-              className={`text-sm font-semibold ${
-                validation.isLegal ? "text-emerald-300" : "text-red-300"
-              }`}
-            >
-              {validation.isLegal
-                ? `Legalt i ${formatLabel}`
-                : `Ej legalt i ${formatLabel} (${validation.issues.length} problem)`}
-            </p>
-            {validation.format === "casual" && (
-              <p className="text-xs text-muted-foreground">
-                Casual har inga hårda storleks- eller bannlysningskrav.
-              </p>
-            )}
-          </div>
+          <span
+            className={`font-medium ${
+              validation.isLegal ? "text-emerald-300" : "text-red-300"
+            }`}
+          >
+            {validation.isLegal
+              ? `Legalt i ${formatLabel}`
+              : `Ej legalt i ${formatLabel} (${validation.issues.length} problem)`}
+          </span>
+
+          {validation.format === "casual" && (
+            <span className="text-muted-foreground">
+              · Inga hårda storleks- eller bannlysningskrav
+            </span>
+          )}
         </div>
 
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-accent/50"
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
         >
           <span>{expanded ? "Dölj detaljer" : "Visa detaljer"}</span>
           {expanded ? (
@@ -82,30 +75,28 @@ export function DeckLegalityPanel({
       </div>
 
       {expanded && (
-        <div className="mt-3 space-y-3 border-t border-border-subtle/70 pt-3">
+        <div className="mt-2.5 space-y-2.5 rounded-md border border-border-subtle bg-surface/60 px-3 py-2.5">
           {validation.issues.length > 0 && (
-            <ul className="space-y-1.5 text-xs text-red-200">
+            <ul className="space-y-1 text-red-200/90">
               {validation.issues.map((issue, idx) => (
                 <li
                   key={`${issue.code}-${issue.cardName ?? idx}`}
                   className="flex items-start gap-2"
                 >
-                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-red-400" />
                   <span>{issue.message}</span>
                 </li>
               ))}
             </ul>
           )}
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-medium text-muted-foreground">
-              Även legalt i:
-            </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-muted-foreground">Även legalt i:</span>
             {otherLegalFormats.length > 0 ? (
               otherLegalFormats.map((fmt) => (
                 <span
                   key={fmt}
-                  className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-300"
+                  className="rounded border border-border-subtle bg-background px-1.5 py-0.5 text-[11px] font-medium text-emerald-300/90"
                 >
                   {DECK_FORMAT_LABELS[fmt].replace(" / EDH", "")}
                 </span>
