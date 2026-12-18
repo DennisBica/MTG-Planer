@@ -16,7 +16,10 @@ import { CardDetailModal } from "@/components/cards/CardDetailModal";
 import { CardSearchPanel } from "@/components/cards/CardSearchPanel";
 import { DeckLegalityPanel } from "@/components/deckbuilder/DeckLegalityPanel";
 import { DeckStatsPanel } from "@/components/deckbuilder/DeckStatsPanel";
-import { DeckZoneList } from "@/components/deckbuilder/DeckZoneList";
+import {
+  DeckZoneList,
+  type DeckViewMode,
+} from "@/components/deckbuilder/DeckZoneList";
 import { ImportExportModal } from "@/components/deckbuilder/ImportExportModal";
 import {
   addCardToDeck,
@@ -55,6 +58,7 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
   const [showImportExport, setShowImportExport] = useState(false);
   const [targetBoard, setTargetBoard] = useState<BoardZone>("main");
   const [groupMode, setGroupMode] = useState<DeckGroupMode>("type");
+  const [viewMode, setViewMode] = useState<DeckViewMode>("list");
   const [hoveredCard, setHoveredCard] = useState<MtgCard | null>(null);
   const [inspectedCard, setInspectedCard] = useState<MtgCard | null>(null);
 
@@ -339,8 +343,10 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
           <DeckZoneList
             deck={deck}
             groupMode={groupMode}
+            viewMode={viewMode}
             cardIssues={validation.cardIssues}
             onChangeGroupMode={setGroupMode}
+            onChangeViewMode={setViewMode}
             onPreviewCard={setHoveredCard}
             onInspectCard={setInspectedCard}
             onChangeQuantity={handleChangeQuantity}
