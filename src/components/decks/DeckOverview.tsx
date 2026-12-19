@@ -256,25 +256,17 @@ export function DeckOverview() {
                   aria-hidden="true"
                   className="relative block h-28 w-full overflow-hidden border-b border-border-subtle/60 bg-surface-elevated"
                 >
-                  {artCrop ? (
-                    <>
-                      <Image
-                        src={artCrop}
-                        alt=""
-                        fill
-                        unoptimized
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover object-[center_22%] transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-black/30" />
-                    </>
-                  ) : (
-                    <div className="flex h-full items-end bg-gradient-to-br from-surface-elevated to-surface p-3">
-                      <span className="text-[11px] text-muted-foreground/70">
-                        Lägg till kort för kortkonst
-                      </span>
-                    </div>
-                  )}
+                  <Image
+                    src={artCrop ?? "/images/deck-fallback.jpg"}
+                    alt=""
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className={`object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+                      artCrop ? "object-[center_22%]" : "object-[center_30%]"
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-black/30" />
 
                   <div className="absolute inset-x-3 top-2.5 flex items-center justify-between gap-2">
                     <span className="rounded border border-white/15 bg-black/70 px-2 py-0.5 text-[11px] font-medium text-foreground">

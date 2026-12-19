@@ -27,9 +27,32 @@ export function Navbar() {
         <div className="flex h-full items-center gap-7">
           <Link
             href="/"
-            className="text-sm font-bold tracking-tight text-foreground transition-colors hover:text-accent"
+            className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-foreground transition-colors hover:text-accent"
           >
-            MTG-Planer
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              className="h-4.5 w-4.5 shrink-0 text-accent"
+            >
+              <rect
+                x="4.5"
+                y="2.5"
+                width="15"
+                height="19"
+                rx="2"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <path
+                d="M12 7L15.75 12L12 17L8.25 12L12 7Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+            </svg>
+            <span>MTG-Planer</span>
           </Link>
 
           <nav

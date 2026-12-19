@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Crown, Eye, Heart, Minus, Plus } from "lucide-react";
 import { CardDetailModal } from "@/components/cards/CardDetailModal";
@@ -241,8 +242,11 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
 
       {/* Spelplan + Sidopanel */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_224px]">
-        {/* Battlefield (öppen spelmatta) */}
-        <div className="flex min-h-[340px] flex-col justify-between gap-6 rounded-lg border border-border-subtle bg-surface/50 p-4">
+        {/* Battlefield (texturerad spelmatta) */}
+        <div
+          style={{ backgroundImage: "url('/images/playmat-bg.jpg')" }}
+          className="flex min-h-[360px] flex-col justify-between gap-6 rounded-lg border border-border-subtle bg-surface bg-cover bg-center p-5 shadow-inner"
+        >
           <div>
             <h2 className="mb-3 text-xs font-medium tabular-nums text-muted-foreground">
               Battlefield – Spells & Permanenter ({battlefieldPermanents.length}
@@ -367,13 +371,39 @@ function ActivePlaytestSession({ deck }: { deck: Deck }) {
           )}
 
           {/* Library & Scry 1 */}
-          <div className="space-y-2 rounded-lg border border-border-subtle bg-surface p-3">
+          <div className="space-y-2.5 rounded-lg border border-border-subtle bg-surface p-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold text-foreground">Library</h2>
               <span className="font-mono text-sm font-semibold tabular-nums text-accent">
                 {game.library.length}
               </span>
             </div>
+
+            {game.library.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setGame((s) => drawCard(s))}
+                title="Klicka för att dra ett kort"
+                aria-label={`Dra kort från Library (${game.library.length} kort kvar)`}
+                className="group relative mx-auto block aspect-[488/680] w-24 overflow-hidden rounded-[4.75%/3.5%] bg-surface-elevated shadow-[3px_3px_0_#1e1e23,6px_6px_0_#0f0f11] transition-transform duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Image
+                  src="/images/card-back.jpg"
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="96px"
+                  className="object-cover"
+                />
+                <span className="absolute inset-x-1.5 bottom-1.5 rounded bg-background/85 px-1.5 py-0.5 text-center text-[10px] font-medium text-foreground opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  Dra kort
+                </span>
+              </button>
+            ) : (
+              <div className="mx-auto flex aspect-[488/680] w-24 items-center justify-center rounded-[4.75%/3.5%] border border-border-subtle bg-background/50 text-[11px] text-muted-foreground">
+                Tom lek
+              </div>
+            )}
 
             <button
               type="button"
