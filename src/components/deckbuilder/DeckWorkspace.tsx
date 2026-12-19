@@ -29,6 +29,7 @@ import {
   updateCardQuantity,
   type DeckGroupMode,
 } from "@/lib/deckbuilder/deck-operations";
+import { useCardImagePreload } from "@/lib/deckbuilder/use-card-image-preload";
 import {
   getLegalFormatsOverview,
   validateDeck,
@@ -61,6 +62,8 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
   const [viewMode, setViewMode] = useState<DeckViewMode>("list");
   const [hoveredCard, setHoveredCard] = useState<MtgCard | null>(null);
   const [inspectedCard, setInspectedCard] = useState<MtgCard | null>(null);
+
+  useCardImagePreload(deck?.cards);
 
   const validation = useMemo(
     () => (deck ? validateDeck(deck) : null),
@@ -338,8 +341,13 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
       {activeTab === "stats" ? (
         <DeckStatsPanel stats={stats} />
       ) : (
-        /* Arbetsyta på desktop: Flerspaltig decklista + ren kortförhandsvisning */
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-start">
+        <div
+          className={
+            viewMode === "visual"
+              ? undefined
+              : "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-start"
+          }
+        >
           <DeckZoneList
             deck={deck}
             groupMode={groupMode}
@@ -354,52 +362,55 @@ export function DeckWorkspace({ deckId }: DeckWorkspaceProps) {
             onSetCategory={handleSetCategory}
           />
 
-          {/* Sticky kortförhandsvisning (desktop) */}
-          <aside className="hidden lg:sticky lg:top-16 lg:block">
-            <h2 className="mb-2 text-xs font-medium text-muted-foreground">
-              Kortförhandsvisning
-            </h2>
-            {previewCard ? (
-              <div className="space-y-2.5">
-                <div className="relative aspect-[488/680] w-full overflow-hidden rounded-[4.75%/3.5%] bg-surface-elevated shadow-lg">
-                  {previewImage ? (
-                    <Image
-                      src={previewImage}
-                      alt={previewCard.name}
-                      fill
-                      unoptimized
-                      sizes="248px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center p-4 text-center text-xs text-muted-foreground">
+          {/* Sticky kortförhandsvisning i Listvy (desktop, med förladdade bilder) */}
+          {viewMode === "list" && (
+            <aside className="hidden lg:sticky lg:top-16 lg:block">
+              <h2 className="mb-2 text-xs font-medium text-muted-foreground">
+                Kortförhandsvisning
+              </h2>
+              {previewCard ? (
+                <div className="space-y-2.5">
+                  <div className="relative aspect-[488/680] w-full overflow-hidden rounded-[4.75%/3.5%] bg-surface-elevated shadow-lg">
+                    {previewImage ? (
+                      <Image
+                        src={previewImage}
+                        alt={previewCard.name}
+                        fill
+                        unoptimized
+                        loading="eager"
+                        sizes="248px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center p-4 text-center text-xs text-muted-foreground">
+                        {previewCard.name}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">
                       {previewCard.name}
-                    </div>
-                  )}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {previewCard.typeLine}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setInspectedCard(previewCard)}
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
+                  >
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Visa kortdetaljer</span>
+                  </button>
                 </div>
-                <div>
-                  <p className="text-xs font-semibold text-foreground">
-                    {previewCard.name}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {previewCard.typeLine}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setInspectedCard(previewCard)}
-                  className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent"
-                >
-                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Visa kortdetaljer</span>
-                </button>
-              </div>
-            ) : (
-              <p className="py-4 text-xs text-muted-foreground">
-                Hovra över ett kort i listan för att förhandsvisa det här.
-              </p>
-            )}
-          </aside>
+              ) : (
+                <p className="py-4 text-xs text-muted-foreground">
+                  Hovra över ett kort i listan för att förhandsvisa det här.
+                </p>
+              )}
+            </aside>
+          )}
         </div>
       )}
 
