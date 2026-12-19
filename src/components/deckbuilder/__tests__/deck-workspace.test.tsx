@@ -40,6 +40,24 @@ const SAMPLE_ATRAXA: MtgCard = {
   imageUris: null,
 };
 
+const SAMPLE_ISLAND: MtgCard = {
+  scryfallId: "island",
+  oracleId: "oracle-island",
+  name: "Island",
+  manaCost: "",
+  cmc: 0,
+  typeLine: "Basic Land — Island",
+  oracleText: "({T}: Add {U}.)",
+  colors: [],
+  colorIdentity: ["U"],
+  legalities: { commander: "legal" },
+  setCode: "dmu",
+  setName: "Dominaria United",
+  collectorNumber: "265",
+  rarity: "common",
+  imageUris: null,
+};
+
 describe("DeckWorkspace", () => {
   beforeEach(() => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
@@ -132,7 +150,7 @@ describe("DeckWorkspace", () => {
     ).toBeInTheDocument();
   });
 
-  it("kan växla till MTG Arena-liknande Visuell vy, se kortstaplar och utföra kortåtgärder", () => {
+  it("kan växla till MTG Arena-vy med separat Lands-kolumn, utföra kortåtgärder och växla tillbaka", () => {
     const deck = localStorageDeckRepository.createDeck({
       name: "Arena Stack Test",
       format: "commander",
@@ -148,6 +166,12 @@ describe("DeckWorkspace", () => {
           board: "main",
         },
         {
+          scryfallId: SAMPLE_ISLAND.scryfallId,
+          card: SAMPLE_ISLAND,
+          quantity: 7,
+          board: "main",
+        },
+        {
           scryfallId: SAMPLE_ATRAXA.scryfallId,
           card: SAMPLE_ATRAXA,
           quantity: 1,
@@ -159,34 +183,58 @@ describe("DeckWorkspace", () => {
     render(<DeckWorkspace deckId={deck.id} />);
 
     const listToggle = screen.getByRole("button", { name: "Listvy" });
-    const visualToggle = screen.getByRole("button", { name: "Visuell vy" });
+    const arenaToggle = screen.getByRole("button", { name: "Arena-vy" });
     expect(listToggle).toHaveAttribute("aria-pressed", "true");
-    expect(visualToggle).toHaveAttribute("aria-pressed", "false");
+    expect(arenaToggle).toHaveAttribute("aria-pressed", "false");
 
-    // Växla till Visuell vy
-    fireEvent.click(visualToggle);
-    expect(visualToggle).toHaveAttribute("aria-pressed", "true");
+    // Växla till Arena-vy
+    fireEvent.click(arenaToggle);
+    expect(arenaToggle).toHaveAttribute("aria-pressed", "true");
     expect(listToggle).toHaveAttribute("aria-pressed", "false");
 
-    // Gruppering & kort visas i stapelvyn
+    // Commander till vänster, spells-staplar i mitten och separat Lands-kolumn till höger
+    expect(
+      screen.getByRole("heading", { name: /Commander \(1\)/i })
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Artifact/i })
     ).toBeInTheDocument();
-    expect(screen.getByText("Sol Ring")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Lands/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Island")).toBeInTheDocument();
+    expect(screen.getByText("×7")).toBeInTheDocument();
 
-    // Öka antal via snabbmenyn på kortet i Visuell vy -> ×2 badge & Mainboard (2)
+    // Öka antal på Sol Ring i Arena-vy -> ×2 badge & Mainboard (9)
     fireEvent.click(
       screen.getByRole("button", { name: "Öka antal för Sol Ring" })
     );
     expect(screen.getByText("×2")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Mainboard (2)" })
+      screen.getByRole("heading", { name: "Mainboard (9)" })
     ).toBeInTheDocument();
 
-    // Öppna kortdetaljer från snabbmenyn i Visuell vy
+    // Öka antal på Island i Lands-kolumnen -> ×8 & Mainboard (10)
+    fireEvent.click(
+      screen.getByRole("button", { name: "Öka antal för Island" })
+    );
+    expect(screen.getByText("×8")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Mainboard (10)" })
+    ).toBeInTheDocument();
+
+    // Öppna kortdetaljer från snabbmenyn i Arena-vy
     fireEvent.click(
       screen.getByRole("button", { name: "Detaljer för Sol Ring" })
     );
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    // Växla tillbaka till Listvy
+    fireEvent.click(screen.getByRole("button", { name: "Stäng kortdetaljer" }));
+    fireEvent.click(listToggle);
+    expect(listToggle).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("heading", { name: "Kortförhandsvisning" })
+    ).toBeInTheDocument();
   });
 });

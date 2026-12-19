@@ -6,6 +6,7 @@ import { DeckCardRow } from "@/components/deckbuilder/DeckCardRow";
 import { DeckVisualStack } from "@/components/deckbuilder/DeckVisualStackView";
 import {
   countBoardCards,
+  getPrimaryCardType,
   groupDeckCards,
   type DeckGroupMode,
 } from "@/lib/deckbuilder/deck-operations";
@@ -99,6 +100,27 @@ export function DeckZoneList({
     [mainCards, groupMode]
   );
 
+  // I Arena-vyn separeras länder till en egen högerkolumn, precis som i MTG Arena
+  const arenaNonLandGroups = useMemo(
+    () =>
+      groupDeckCards(
+        mainCards.filter((c) => getPrimaryCardType(c.card.typeLine) !== "Land"),
+        groupMode
+      ),
+    [mainCards, groupMode]
+  );
+  const arenaLandCards = useMemo(
+    () =>
+      mainCards
+        .filter((c) => getPrimaryCardType(c.card.typeLine) === "Land")
+        .sort((a, b) => a.card.name.localeCompare(b.card.name)),
+    [mainCards]
+  );
+  const arenaLandCount = useMemo(
+    () => arenaLandCards.reduce((sum, c) => sum + c.quantity, 0),
+    [arenaLandCards]
+  );
+
   const renderRows = (cards: DeckCard[]) => (
     <ul className="space-y-0.5">
       {cards.map((entry) => (
@@ -126,7 +148,10 @@ export function DeckZoneList({
     </ul>
   );
 
-  const renderVisual = (cards: DeckCard[], layout: "stack" | "row") => (
+  const renderVisual = (
+    cards: DeckCard[],
+    layout: "stack" | "row" | "lands"
+  ) => (
     <DeckVisualStack
       cards={cards}
       deckFormat={deck.format}
@@ -143,29 +168,24 @@ export function DeckZoneList({
 
   const showCommanderZone =
     deck.format === "commander" || commanderCards.length > 0;
+  const commanderCount = countBoardCards(deck.cards, "commander");
+  const mainCount = countBoardCards(deck.cards, "main");
   const isVisual = viewMode === "visual";
 
   return (
     <div className="space-y-6">
-      {/* Commander-zon */}
-      {showCommanderZone && (
+      {/* Commander-zon i Listvy (i Arena-vy sitter Commander längst till vänster i panoramat) */}
+      {showCommanderZone && !isVisual && (
         <section>
           <h2 className="mb-1.5 flex items-center gap-1.5 border-b border-accent/30 pb-1 text-xs font-semibold text-accent">
             <Crown className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="tabular-nums">
-              {BOARD_ZONE_LABELS.commander} (
-              {countBoardCards(deck.cards, "commander")})
+              {BOARD_ZONE_LABELS.commander} ({commanderCount})
             </span>
           </h2>
 
           {commanderCards.length > 0 ? (
-            isVisual ? (
-              <div className="pt-1">
-                {renderVisual(commanderCards, "row")}
-              </div>
-            ) : (
-              <div className="max-w-md">{renderRows(commanderCards)}</div>
-            )
+            <div className="max-w-md">{renderRows(commanderCards)}</div>
           ) : (
             <p className="py-1 text-xs text-muted-foreground">
               Ingen Commander vald ännu. Lägg till i Commander-zonen eller
@@ -175,11 +195,11 @@ export function DeckZoneList({
         </section>
       )}
 
-      {/* Mainboard: Listvy eller MTG Arena-stapelvy */}
+      {/* Mainboard: Listvy eller fullbredds MTG Arena-vy */}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-2">
           <h2 className="text-xs font-semibold tabular-nums text-foreground">
-            {BOARD_ZONE_LABELS.main} ({countBoardCards(deck.cards, "main")})
+            {BOARD_ZONE_LABELS.main} ({mainCount})
           </h2>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -211,7 +231,7 @@ export function DeckZoneList({
               className="hidden h-4 w-px bg-border-subtle sm:inline-block"
             />
 
-            {/* Vy-växlare: Listvy / Visuell vy */}
+            {/* Vy-växlare: Listvy / Arena-vy */}
             <div
               className="inline-flex items-center gap-1 rounded-md border border-border-subtle bg-surface p-0.5 text-xs"
               role="group"
@@ -241,21 +261,45 @@ export function DeckZoneList({
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Visuell vy</span>
+                <span>Arena-vy</span>
               </button>
             </div>
           </div>
         </div>
 
-        {mainGroups.length === 0 ? (
+        {mainCards.length === 0 && (!isVisual || commanderCards.length === 0) ? (
           <p className="py-6 text-sm text-muted-foreground">
             Mainboard är tomt. Använd kortsöket ovan för att lägga till kort i
             ditt deck.
           </p>
         ) : isVisual ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(156px,1fr))] items-start gap-4">
-            {mainGroups.map((group) => (
-              <div key={group.key}>
+          /* Horisontellt MTG Arena-panorama: Commander till vänster | tät kurva i mitten | Lands till höger */
+          <div className="flex items-start gap-3 overflow-x-auto pb-24 pt-3">
+            {showCommanderZone && (
+              <div className="w-[172px] shrink-0 sm:w-[184px]">
+                <h2 className="mb-2 flex items-center justify-between border-b border-accent/40 pb-1 text-xs font-semibold text-accent">
+                  <span className="inline-flex items-center gap-1">
+                    <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {BOARD_ZONE_LABELS.commander} ({commanderCount})
+                    </span>
+                  </span>
+                </h2>
+                {commanderCards.length > 0 ? (
+                  renderVisual(commanderCards, "stack")
+                ) : (
+                  <div className="flex aspect-[488/680] items-center justify-center rounded-[4.75%/3.5%] border border-border-subtle bg-surface/50 p-3 text-center text-xs text-muted-foreground">
+                    Ingen Commander vald ännu.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {arenaNonLandGroups.map((group) => (
+              <div
+                key={group.key}
+                className="w-[152px] shrink-0 sm:w-[164px]"
+              >
                 <h3 className="mb-2 flex items-baseline justify-between border-b border-border-subtle pb-1 text-xs font-semibold text-foreground">
                   <span className="truncate">{group.label}</span>
                   <span className="ml-2 font-mono text-[11px] tabular-nums text-muted-foreground">
@@ -265,6 +309,18 @@ export function DeckZoneList({
                 {renderVisual(group.cards, "stack")}
               </div>
             ))}
+
+            {arenaLandCards.length > 0 && (
+              <div className="w-[196px] shrink-0 sm:w-[216px]">
+                <h3 className="mb-2 flex items-baseline justify-between border-b border-border-subtle pb-1 text-xs font-semibold text-foreground">
+                  <span>Lands</span>
+                  <span className="ml-2 font-mono text-[11px] tabular-nums text-muted-foreground">
+                    {arenaLandCount}
+                  </span>
+                </h3>
+                {renderVisual(arenaLandCards, "lands")}
+              </div>
+            )}
           </div>
         ) : (
           <div className="columns-1 gap-6 md:columns-2 xl:columns-3">
